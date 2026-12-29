@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.mp4
+*.mov
+*.wav
+封面方案/
+选帧/
+_探片/
