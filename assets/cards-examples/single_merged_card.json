@@ -1,0 +1,18 @@
+[
+  {
+    "x": 30, "y": 520, "w": 540, "size": "l", "rotate": -2,
+    "blocks": [
+      {"type": "badge", "text": "H"},
+      {"type": "lead", "text": "好的 Harness 会"},
+      {"type": "big", "text": "越做越薄"},
+      {"type": "pill", "text": "全是你的老朋友"},
+      {"type": "icons", "columns": 4, "items": [
+        {"icon": "shield", "label": "权限"},
+        {"icon": "flow", "label": "流程"},
+        {"icon": "network", "label": "集成"},
+        {"icon": "document", "label": "审计"}
+      ]},
+      {"type": "quote", "lines": ["AI 改变的是执行者，", "不变的是怎么管好执行者"]}
+    ]
+  }
+]

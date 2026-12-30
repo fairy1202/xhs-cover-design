@@ -1,0 +1,122 @@
+# 当前默认方案规格 · 大标题 + 三种人物动作 + 动态信息卡
+
+> 2026-12-30 起生效。旧版「上下双标题渐变区 × 中部人像破框」见 `style_spec.md`（历史回退）。
+> 参考图：`assets/actions_reference.jpg`；渲染器：`scripts/render_infocard_cover.py` + `scripts/infocard_template.html`。
+
+## 1. 画布与默认输出
+
+- 1242×1660 px（3:4）PNG，满版渐变背景，无外层白边、圆角纸边、外投影。
+- 每次封面默认 **3 张**，分别用 `hands_open`、`chin_a`、`chin_b` 三个动作，各一张。
+- 除非用户当次指定只做某一个动作或另给人物。
+- 配色沿用剪辑阶段确认的配色包（海盐蓝等七套）；颜色决定背景、墨色、强调色、玻璃卡颜色；不得自行换色。
+
+## 2. 顶部大标题（三张共用）
+
+- 位置：`top: 64px`，整行居中，宽度 1242px。
+- 两行标题：`--headline "第一行|第二行"`。
+  - 第一行：宋体 Black，上限 300px，行高 .84，字距 -.012em，颜色 accent；宽度超过 1150px 自动缩字号。
+  - 第二行：宋体 Black，上限 118px，行高 1.1，字距 .004em，颜色 ink；宽度超过 1150px 自动缩。
+  - 两行间距 20px。
+- `--highlight`：第二行内原样出现的词切成 accent 色，并在其下方画手绘弧线（强调色，透明度约 .72）。示例：`Harness|B端产品经理的新机会` + `新机会`。
+- 默认不加「一条视频看懂」之类顶部小字眉题。
+
+## 3. 三种人物动作预设
+
+| action | 透明抠像 | 位置 / 尺寸 | 备注 |
+|---|---|---|---|
+| `hands_open` | `assets/person-actions/hands_open.png` | `left:50%; bottom:0; width:950px; transform:translateX(-50%)` | 双手摊开，居中偏下；两只手都在画面内 |
+| `chin_a` | `assets/person-actions/chin_a.png` | `right:0; bottom:0; height:850px` | 托腮 A，人物右下 |
+| `chin_b` | `assets/person-actions/chin_b.png` | `right:0; bottom:0; height:850px` | 托腮 B，人物右下 |
+
+- 人物层 z-index 20；卡片 z-index 30（卡片压在前面，但不要挡脸、挡手）。
+- 人物投影：`drop-shadow(0 24px 34px rgba(30,58,66,.22))` + `drop-shadow(0 4px 8px rgba(30,58,66,.10))`。
+- 不美颜、不改脸、不改动作；人物只能来自内置抠像、项目已登记抠像或用户当次新图。新照片需先用 `subject_mask.swift` 抠像，再登记为新的 action。
+- 可用 `--cutout` 覆盖当前动作的抠像，`--person-style` 覆盖 CSS 定位（临时微调用）。
+
+## 4. 动态信息卡
+
+### 4.1 核心规则
+
+- **数量**：1 张、2 张或更多都可以；按内容多少决定，不固定两张。例：
+  - 左右双卡（人物居中时）：`hands_open_plan1.json`
+  - 左侧上下双卡（人物右下时）：`chin_left_stack.json`
+  - 所有要点合并一张长卡：`single_merged_card.json`
+- **位置**：用 `x`、`y` 绝对定位；`w` 宽度；`rotate` 轻微倾斜（示例 ±2–3°）。
+- **内容**：每张卡片内由有序 block 组成；同一张卡片里可按内容任意组合 block。
+- 卡片位置应避开人物脸部、手势与主要轮廓；若必须交叠，让卡片在人物前方自然遮挡袖子/肩部，不能挡脸或挡手。
+- 三张动作封面的标题必须相同；核心文案原则上相同，卡片布局可按人物站位微调（例如人物居中时左右分列，人物右下时卡片收到左侧）。
+- 卡片样式：白色→暖白→薄荷玻璃斜向渐变；圆角 38/42/44px（对应 size s/m/l）；2px 白描边；柔和投影 + 内高光。不要另造绿色描边、深色卡等新样式。
+- 标题和卡片保持留白：卡片不要压住标题下划线，不要超出 1242×1660 画布。
+
+### 4.2 卡片 JSON 字段
+
+```json
+[
+  {
+    "x": 20, "y": 556, "w": 360, "size": "s", "rotate": -3,
+    "blocks": [
+      {"type": "badge", "text": "H"},
+      {"type": "lead", "text": "好的 Harness 会"},
+      {"type": "big", "text": "越做越薄"},
+      {"type": "quote", "lines": ["AI 改变的是执行者，", "不变的是怎么管好执行者"]}
+    ]
+  }
+]
+```
+
+- 顶层：cards 数组，或 `{"cards":[...]}`。
+- 卡片字段：`x`,`y`,`w`（px，必填），`size`=`s|m|l`（默认 m），`rotate`（度，默认 0），`blocks`（必填，非空）。
+- `blocks` 类型：
+
+| type | 字段 | 用途 |
+|---|---|---|
+| `badge` | `text` | 一个字母徽章，如 `H`；深青色渐变圆角块 |
+| `lead` | `text` | 重点词前的小号引导行，如「好的 Harness 会」 |
+| `big` | `text` | 大号强调色重点词，如「越做越薄」 |
+| `quote` | `lines`（数组）或 `text`（用 `|` 分隔） | 辅助金句，1–2 行居中 |
+| `pill` | `text` | 深青色胶囊标签，如「全是你的老朋友」 |
+| `icons` | `columns`（1–4）、`items[{icon,label}]` | 图标 + 标签网格 |
+
+- 可用 `icon`：`shield`（权限）、`flow`（流程）、`network`（集成/网络）、`document`（审计/文档）、`code`、`flame`、`layers`、`check`、`spark`。
+- 若下一条内容需要新图标，可在 `render_infocard_cover.py` 的 `ICONS` 里加 SVG path，并更新本表。
+
+### 4.3 三种尺寸（s / m / l）的排版参数
+
+| 元素 | s（小卡，示例 w≈360） | m（中卡，示例 w≈500） | l（大卡，示例 w≈540） |
+|---|---|---|---|
+| 卡片 padding | 32 34 30 | 40 44 36 | 46 48 40 |
+| 圆角 | 38 | 42 | 44 |
+| badge | 78×66, 50px | 92×80, 58px | 104×88, 64px |
+| lead（上间距 / 字号） | 10 / 36 | 12 / 44 | 12 / 48 |
+| big（上间距 / 字号） | 2 / 70 | 2 / 90 | 2 / 100 |
+| quote（上间距 / 字号） | 18 / 24 | 18 / 26 | 22 / 28 |
+| pill（上间距 / 字号） | 14 / 25 | 16 / 28 | 16 / 30 |
+| icons（上间距 / 图标 / 标签） | 22 / 64 / 25 | 24 / 78 / 28 | 30 / 88 / 31 |
+
+- 每张卡片的第一个 block 会自动去掉顶部间距；后续 block 用上间距排列。
+- 卡片宽高由内容自动撑开；`x/y` 是旋转前的左上角，旋转围绕卡片中心。
+
+### 4.4 已测试的版式示例
+
+- **方案1（hands_open）**：人物居中偏下；左卡 `x20 y556 w360 size s rotate -3` 放 H/lead/big/quote，右卡 `x858 y556 w360 size s rotate 3` 放 pill/icons（2 列）。见 `assets/cards-examples/hands_open_plan1.json`。
+- **右下人物（chin_a / chin_b）**：左侧上下两张卡 `x36`；第一张 `y520 w500 size m rotate -2`（H/lead/big/quote），第二张 `y956 w500 size m rotate 2`（pill/icons 2 列）。见 `assets/cards-examples/chin_left_stack.json`。
+- **合并单卡（可选）**：`x30 y520 w540 size l rotate -2`，按 badge → lead → big → pill → icons（4 列）→ quote 排列；见 `assets/cards-examples/single_merged_card.json`。不是默认，但可用于验证卡数/位置/内容动态调整。
+
+## 5. 配色 token
+
+七套配色沿用 `scripts/cover_palettes.py`。海盐蓝当前已确认：
+- 背景：`#DBEBE7 → #E9F2EB → #F7F7F0 → #F4EEE2 → #EFE4D3`（含右上白色、左下暖光、左上浅蓝光晕）
+- ink `#234247`；accent `#2F6C72`；glass `#CDE4DF`
+- badge / pill 渐变：`#458F93 → #2F6C72 → #1E4E55` 系
+- 卡片：`rgba(255,255,255,.95) → rgba(250,248,240,.93) → rgba(233,242,236,.93)`
+
+其他六套配色使用同一版式，颜色由 `cover_palettes.get_theme()` 的 ink/accent/glass/mid/bottom/stops 派生。配色规则见 `palette_guide.md`。
+
+## 6. 质量检查
+
+- 3 张均 1242×1660，分别为三种动作；
+- 顶部大标题完整，不缩小到难读，不压人物/卡片；
+- 人物手势完整：双手摊开的两只手都在画内；托腮动作的胳膊、手、脸没有被截断；
+- 卡片按内容动态排布：宁可合并成一张，也不要为了凑两张硬拆；不要溢出或遮脸遮手；
+- 背景为确认配色，无白边/外投影/纸边；
+- 金句/要点来自视频文案，不编造。

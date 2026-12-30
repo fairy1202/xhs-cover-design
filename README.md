@@ -1,92 +1,75 @@
 # xhs-cover-design · 小红书封面设计技能
 
-小红书 3:4 竖版封面技能：海报已锁定 **「上下双标题渐变区 × 中部人像破框」居中对称方案**。海盐蓝、雾玫粉、杏桃香槟、薰衣月砂、森雾亚麻、晴空柔黄、竹月茶金 **七套配色共用同一套版式，只换颜色**；配色沿用这支视频剪辑阶段确认的配色包，不按画面或穿搭重新选色。
+小红书 3:4 竖版封面设计技能。当前默认方案：**大标题 + 三种人物动作 + 动态信息卡**；配色沿用剪辑阶段确认的配色包（海盐蓝等七套之一）。
 
-![海盐蓝已确认方案](assets/scheme_reference.jpg)
-
-## 已锁定的版式
-
-| 区域（1242×1660） | 内容 |
-|---|---|
-| 顶部 0–600px | 标题渐变背景区：主标题 1–2 行（宋体 Black、居中）＋强调色副标题；默认**不加**「一条视频看懂」等小字眉题 |
-| 中部 600–1130px | 完整 16:9 视频画面带，横向铺满、无玻璃相框 |
-| 人物 | 从同一帧透明抠出上身，居中站在画面带底边，头顶向上破框约 180px，柔和投影，不磨皮/美白 |
-| 底部 1130–1660px | 底部标题渐变背景区：短横线＋标签＋核心金句（关键词浅玻璃胶囊）＋辅助金句，居中 |
-
-![七套配色同一方案](assets/palette_reference.jpg)
+![三种人物动作版参考](assets/actions_reference.jpg)
 
 ## 默认交付
 
-- **1 张 1242×1660 PNG**（不再默认出四选一/底部 A–D 版本）。
-- 用户选定后只保留确认的 PNG，直接放在成片同级目录，命名 `最终封面_<标题>.png`；不保留封面文件夹。
-- 默认不加顶部小字眉题；标题最多两行，用 `|` 显式断行。
+用户说「出封面」「再做一版封面」等时，一次默认输出 **3 张 1242×1660 PNG**，分别使用三个已登记人物动作：
 
-## 触发方式
+| action | 动作 | 默认构图 |
+|---|---|---|
+| `hands_open` | 双手摊开，像在讲解 | 人物居中偏下 |
+| `chin_a` | 托腮 / 手托下巴（照片 A） | 人物右下 |
+| `chin_b` | 托腮 / 手托下巴（照片 B） | 人物右下 |
 
-对 Agent 说：
+**三张共同规则**
 
-- 「做封面」「出封面：<封面标题>」
-- 「给这条视频做封面，标题是 <标题>」
-- 「帮我做个小红书封面」
+- 顶部保持**大标题**：两行标题，第一行大号强调色；第二行深墨色，关键词可高亮并加手绘下划线。不默认加「一条视频看懂」等小字眉题。
+- **信息卡数量、位置、内容按当期内容动态调整**：1 张、2 张或更多；可左右分列、左侧上下排列，或合并成一张长卡。不要固定为两张。
+- 配色沿用剪辑阶段确认的配色包，不按画面/穿搭重新选色；人物保持登记动作和比例，不美颜、不改手势。
+- 交付 3 张候选；用户选定后只保留最终 PNG，放在成片同级的会话目录。
 
 ## 用法
 
 ```bash
-# 1. 找 1 张正面、完整、适合抠像的帧
-python3 scripts/pick_front_frames.py \
-  --video "/path/video.mp4" --outdir "/path/选帧" \
-  --interval 1.5 --top 18 --extract-top 8 --min-gap 4.0
+# 三张动作各渲染一张（示例：Harness）
+python3 scripts/render_infocard_cover.py \
+  --style-pack "海盐蓝" --action hands_open \
+  --headline "Harness|B端产品经理的新机会" --highlight "新机会" \
+  --cards-file assets/cards-examples/hands_open_plan1.json \
+  --out "/path/方案1_双手摊开.png"
 
-# 2. 从字幕/文案里取金句
-python3 scripts/find_quotes.py \
-  --video "/path/video.mp4" --root "/path/project" \
-  --title "封面标题" --top 20
+python3 scripts/render_infocard_cover.py \
+  --style-pack "海盐蓝" --action chin_a \
+  --headline "Harness|B端产品经理的新机会" --highlight "新机会" \
+  --cards-file assets/cards-examples/chin_left_stack.json \
+  --out "/path/方案2_托腮A.png"
 
-# 3. 渲染封面（自动 Vision 抠像 + 自动无缝视频带 + 自动适配文字宽度）
-python3 scripts/render_cover.py \
-  --style-pack "海盐蓝" \
-  --frame "/path/选帧/full/frame_02_00m18.0.png" \
-  --headline "Harness|B端产品经理的新机会" \
-  --subhead "权限、流程、集成、审计，全是你的老朋友" \
-  --tag "B端产品经理 · HARNESS" \
-  --insight "好的 Harness 会越做越薄" --highlight "越做越薄" \
-  --quote "AI 改变的是执行者，不变的是怎么管好执行者" \
-  --out "/path/最终封面_Harness，B端产品经理的新机会.png"
-
-# 可选：单独预生成/检查抠像和视频带
-python3 scripts/popout_assets.py --frame "/path/frame.png" --outdir "/path/popout_assets"
+python3 scripts/render_infocard_cover.py \
+  --style-pack "海盐蓝" --action chin_b \
+  --headline "Harness|B端产品经理的新机会" --highlight "新机会" \
+  --cards-file assets/cards-examples/chin_left_stack.json \
+  --out "/path/方案3_托腮B.png"
 ```
 
-- `--style-pack` 七选一：海盐蓝 / 雾玫粉 / 杏桃香槟 / 薰衣月砂 / 森雾亚麻 / 晴空柔黄 / 竹月茶金。
-- 可选 `--subhead-size 88 --subhead-weight 900` 把副标题放大加粗成重点；默认字号/字重不变。
-- 可选 `--title-fill` 让标题按顶部可用背景区域动态放大、争取占满；两行长度差异大时自动使用不同字号（长行撑满宽度、短行用剩余高度放大）。
-- 可选 `--cutout` 传入已经抠好的人像透明 PNG（例如要保留原画面里的椅背时）。
-- 自动抠像不理想时，可先用抠图工具生成透明人像，再用 `--cutout "/path/person_cutout.png"` 传入。
-- `compare_covers.py` 可用于可选的多图（例如七套配色）对比。
-
-## 依赖
-
-- macOS（Vision 前景遮罩 + 系统宋体 `Songti SC`）
-- Python 3、Pillow、numpy、imageio-ffmpeg
-- `swift`（系统/Xcode CLT 自带）
-- Google Chrome 或 Chromium（无头渲染）；找不到时设置 `CHROME_BIN`
+- **配色包**：海盐蓝 / 雾玫粉 / 杏桃香槟 / 薰衣月砂 / 森雾亚麻 / 晴空柔黄 / 竹月茶金，七选一并沿用剪辑确认。
+- **标题**：`--headline` 用 `|` 分两行；`--highlight` 必须原样出现在第二行，会变成强调色并加手绘下划线；两行自动缩到宽度 ≤1150px。
+- **卡片**：由 JSON 描述，参考 [`assets/cards-examples/`](assets/cards-examples/)：
+  - `hands_open_plan1.json`：左右双卡；
+  - `chin_left_stack.json`：左侧上下双卡；
+  - `single_merged_card.json`：所有信息合并为一张长卡。
+- **卡片 block 类型**：`badge`、`lead`、`big`、`quote`、`pill`、`icons`（1–4 列）；可用图标见 [`references/infocard_spec.md`](references/infocard_spec.md)。
+- 可选 `--cutout` 覆盖人物抠像、`--person-style` 覆盖人物 CSS 定位。
+- 需要新动作素材时：用户提供清晰照片 → `scripts/subject_mask.swift` 抠像 → 放入 `assets/person-actions/` 并更新 `render_infocard_cover.py` 的 `ACTION_PRESETS`。
 
 ## 文件
 
-- `SKILL.md`：给 Agent 的完整流程、参数与硬性规则
-- `references/style_spec.md`：锁定版式、字号与组件几何
-- `references/palette_guide.md`：七套配色与沿用规则
-- `scripts/render_cover.py`：主渲染器（统一居中 A 版）
-- `scripts/popout_assets.py`、`scripts/subject_mask.swift`：透明人像与视频带
-- `scripts/compare_covers.py`、`scripts/cover_palettes.py` 等：辅助工具
-- `assets/`：已确认方案参考图、七套配色参考
+- `SKILL.md`：完整流程、三动作规则、动态卡片规则与检查清单
+- `references/infocard_spec.md`：当前默认方案的详细规格与卡片 JSON 字段
+- `references/palette_guide.md`：七套配色的沿用规则与色板
+- `references/style_spec.md`：旧版「双标题渐变区·人像破框」历史规格（回退用）
+- `scripts/render_infocard_cover.py`：当前默认渲染器
+- `scripts/infocard_template.html`：当前默认版式模板
+- `scripts/render_cover.py`、`popout_template.html` 等：旧版回退
+- `scripts/pick_front_frames.py`、`find_quotes.py`、`subject_mask.swift`：选帧 / 金句 / 新照片抠像辅助
+- `assets/person-actions/`：三种人物动作透明抠像
+- `assets/cards-examples/`：双卡左右 / 左侧上下 / 单卡合并 示例 JSON
 
-## 硬性约束
+## 依赖
 
-- 七套配色共用同一版式、字体、字号规则与组件几何；只换颜色。
-- 配色沿用剪辑阶段确认，不重新判断；用户明确换色才换。
-- 顶部默认无小字眉题。
-- 人物来自本视频完整帧，只做透明抠像和柔和投影；禁止美颜/磨皮/美白、白边贴纸。
-- 视频画面完整、不裁边、不加玻璃相框。
-- 标题横向、最多两行、不改词；金句来自视频字幕/文案，`highlight` 必须原样出现在 `insight` 中。
-- 输出 1242×1660 PNG；最终只保留确认版本，直接放成片同级目录，不保留封面文件夹。
+- macOS、Python 3、Pillow、numpy、Google Chrome 或 Chromium（`CHROME_BIN` 可指定）
+- 系统宋体 Songti SC；新动作素材抠像需 `swift`（Vision）
+
+七套配色沿用同一版式的预览见 [`assets/palette_reference.jpg`](assets/palette_reference.jpg)；三种动作参考见 [`assets/actions_reference.jpg`](assets/actions_reference.jpg)。
