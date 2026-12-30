@@ -130,7 +130,7 @@
     ['.bq .fit', '.bq', 1100, 22]
   ];
   if (titleFill) {
-    // 标题自适应：按顶部背景可用宽高（到人物头顶上方）同步放大，争取占满。
+    // 标题自适应：按顶部背景可用宽高放大，两行长度差异大时允许不同字号。
     rules = rules.slice(2);
     var topblock = document.querySelector('.topblock');
     var lines = document.querySelectorAll('.headline .l1, .headline .l2');
@@ -140,27 +140,61 @@
     }
     var maxW = parseFloat(stage.getAttribute('data-title-maxw') || '1180');
     var bottomLimit = parseFloat(stage.getAttribute('data-title-bottom') || '384');
-    var applyScale = function (k) {
-      for (var m = 0; m < base.length; m++) {
-        base[m][0].style.fontSize = (base[m][1] * k) + 'px';
-      }
+    var setSize = function (idx, size) { base[idx][0].style.fontSize = size + 'px'; };
+    var setAll = function (k) {
+      for (var m = 0; m < base.length; m++) setSize(m, base[m][1] * k);
     };
-    var fits = function () {
-      if (topblock.getBoundingClientRect().bottom > bottomLimit + 0.5) return false;
-      var fitsEls = document.querySelectorAll('.headline .fit');
-      for (var n = 0; n < fitsEls.length; n++) {
-        if (fitsEls[n].getBoundingClientRect().width > maxW + 0.5) return false;
-      }
+    var blockBottom = function () { return topblock.getBoundingClientRect().bottom; };
+    var lineWidth = function (idx) { return base[idx][0].querySelector('.fit').getBoundingClientRect().width; };
+    var allWidthsFit = function () {
+      for (var n = 0; n < base.length; n++) if (lineWidth(n) > maxW + 0.5) return false;
       return true;
     };
-    var k = 1.0, g = 0;
-    applyScale(k);
-    while (!fits() && k > 0.2 && g < 400) { k -= 0.01; applyScale(k); g++; }
-    while (g < 650) {
-      applyScale(k + 0.01);
-      if (!fits()) { applyScale(k); break; }
-      k += 0.01; g++;
+    var commonFit = function () {
+      var k = 1.0, g = 0;
+      setAll(k);
+      while (!(blockBottom() <= bottomLimit + 0.5 && allWidthsFit()) && k > 0.2 && g < 400) {
+        k -= 0.01; setAll(k); g++;
+      }
+      while (g < 650) {
+        setAll(k + 0.01);
+        if (!(blockBottom() <= bottomLimit + 0.5 && allWidthsFit())) { setAll(k); break; }
+        k += 0.01; g++;
+      }
+    };
+    var done = false;
+    if (base.length === 2) {
+      var w0 = lineWidth(0), w1 = lineWidth(1);
+      var ratio = Math.max(w0, w1) / Math.max(1, Math.min(w0, w1));
+      if (ratio >= 1.25 && allWidthsFit()) {
+        // 较长的一行按可用宽度撑满；较短的一行用剩余高度尽量放大。
+        var longIdx = w0 >= w1 ? 0 : 1;
+        var shortIdx = 1 - longIdx;
+        var fLong = base[longIdx][1];
+        while (fLong < 500) {
+          setSize(longIdx, fLong + 1);
+          if (lineWidth(longIdx) > maxW + 0.5) { setSize(longIdx, fLong); break; }
+          fLong += 1;
+        }
+        var fShort = base[shortIdx][1];
+        setSize(shortIdx, fShort);
+        var g2 = 0;
+        while ((blockBottom() > bottomLimit + 0.5 || lineWidth(shortIdx) > maxW + 0.5) && fShort > 40 && g2 < 400) {
+          fShort -= 1; setSize(shortIdx, fShort); g2++;
+        }
+        if (blockBottom() <= bottomLimit + 0.5 && lineWidth(shortIdx) <= maxW + 0.5) {
+          while (fShort < 500 && g2 < 1000) {
+            setSize(shortIdx, fShort + 1);
+            if (blockBottom() > bottomLimit + 0.5 || lineWidth(shortIdx) > maxW + 0.5) {
+              setSize(shortIdx, fShort); break;
+            }
+            fShort += 1; g2++;
+          }
+          done = true;
+        }
+      }
     }
+    if (!done) commonFit();
   }
   for (var i = 0; i < rules.length; i++) {
     var el = document.querySelector(rules[i][0]);

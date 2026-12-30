@@ -59,7 +59,7 @@ python3 scripts/popout_assets.py --frame "/path/frame.png" --outdir "/path/popou
 
 - `--style-pack` 七选一：海盐蓝 / 雾玫粉 / 杏桃香槟 / 薰衣月砂 / 森雾亚麻 / 晴空柔黄 / 竹月茶金。
 - 可选 `--subhead-size 88 --subhead-weight 900` 把副标题放大加粗成重点；默认字号/字重不变。
-- 可选 `--title-fill` 让标题按顶部可用背景区域动态放大、争取占满（长标题建议用 `|` 拆成均衡两行）。
+- 可选 `--title-fill` 让标题按顶部可用背景区域动态放大、争取占满；两行长度差异大时自动使用不同字号（长行撑满宽度、短行用剩余高度放大）。
 - 可选 `--cutout` 传入已经抠好的人像透明 PNG（例如要保留原画面里的椅背时）。
 - 自动抠像不理想时，可先用抠图工具生成透明人像，再用 `--cutout "/path/person_cutout.png"` 传入。
 - `compare_covers.py` 可用于可选的多图（例如七套配色）对比。
