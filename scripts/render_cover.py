@@ -202,12 +202,18 @@ def render(args):
     band_uri = Path(assets['band']).as_uri()
     cutout_uri = Path(assets['cutout']).as_uri()
 
+    override_size = getattr(args, 'subhead_size', None)
+    sub_single = override_size if override_size else 54
+    sub_two = override_size if override_size else 46
+    sub_weight = getattr(args, 'subhead_weight', None) or 700
+
     template = Template(open(TEMPLATE_PATH, encoding='utf-8').read())
     page = template.substitute(
         mode_class=mode_class, bottom_class=bottom_class,
         headline_html=headline_html, sub_html=sub_html, bottom_html=bottom_html,
         band_uri=band_uri, cutout_uri=cutout_uri,
         person_left=left, person_top=top, person_width=width,
+        sub_size_single=sub_single, sub_size_two=sub_two, sub_weight=sub_weight,
         **colors
     )
 
@@ -252,6 +258,8 @@ def render(args):
         'out_png': out_png,
         'size': size,
         'headline_lines': lines,
+        'subhead_px': sub_single if sub_html else None,
+        'subhead_weight': sub_weight if sub_html else None,
         'highlight_applied': bool((args.highlight or '').strip()),
         'kicker': None,
         'assets': assets,
@@ -272,6 +280,10 @@ def main():
     ap.add_argument('--frame', required=True, help='已选好的完整正面帧 PNG/JPG（16:9 最佳）；人物会自动抠像破框')
     ap.add_argument('--headline', required=True, help='主标题；用 | 显式断成两行，如 "Harness|B端产品经理的新机会"')
     ap.add_argument('--subhead', default='', help='强调色副标题（横向一行；可留空）')
+    ap.add_argument('--subhead-size', type=int, default=None,
+                    help='可选：副标题字号上限（px），默认单行 54 / 两行标题 46；用户要求重点突出时可调大，如 88')
+    ap.add_argument('--subhead-weight', type=int, default=None, choices=(400, 700, 900),
+                    help='可选：副标题字重，默认 700；强调时可传 900')
     ap.add_argument('--tag', default='', help='底部小标签，如「B端产品经理 · HARNESS」')
     ap.add_argument('--insight', default='', help='底部核心结论/金句（可含 highlight 关键词）')
     ap.add_argument('--highlight', default='', help='insight 里要用玻璃胶囊强调的关键词（必须原样出现）')

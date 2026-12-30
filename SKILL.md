@@ -92,7 +92,7 @@ python3 <skill-dir>/scripts/find_quotes.py \
 ### 第 5 步：给标题断行
 
 - 主标题最多 2 行，用 `|` 显式断行；只断句不改字。例如 `Harness|B端产品经理的新机会`。
-- 副标题 1 行、强调色；放在主标题下。
+- 副标题 1 行、强调色；放在主标题下。若用户要求「副标题大一些、重点突出」，用 `--subhead-size 88 --subhead-weight 900`（示例值）即可，默认参数不变。
 - **不加顶部小眉题**（如「一条视频看懂」）。如果用户给了这类栏目语，可以省略或并进标题/副标题语义，不要默认加。
 - 建议长度：主标题每行 ≤ 10 个汉字；副标题 ≤ 16 个汉字；`insight` ≤ 16 个汉字；`quote` ≤ 24 个汉字。脚本会在超宽时自动缩字号，但不要靠缩字号硬塞长句。
 
@@ -142,7 +142,7 @@ python3 <skill-dir>/scripts/render_cover.py \
 | `scripts/cover_palettes.py` | 七套配色的 token；不要另造配色 |
 | `scripts/subject_mask.swift` | Vision 前景实例遮罩（由 `popout_assets.py` 调用） |
 
-`render_cover.py` 参数：`--style-pack`（必填）、`--frame`（必填）、`--headline`（必填，可用 `|` 断两行）、`--subhead`、`--tag`、`--insight`、`--highlight`、`--quote`、`--out`（必填，PNG）、`--workdir`（可选缓存目录）、`--cutout`（可选透明底人像）。
+`render_cover.py` 参数：`--style-pack`（必填）、`--frame`（必填）、`--headline`（必填，可用 `|` 断两行）、`--subhead`、`--subhead-size`（可选，副标题字号上限 px，默认单行 54 / 两行 46；用户要求重点突出时可传 88）、`--subhead-weight`（可选 400/700/900，默认 700；强调时可传 900）、`--tag`、`--insight`、`--highlight`、`--quote`、`--out`（必填，PNG）、`--workdir`（可选缓存目录）、`--cutout`（可选透明底人像，用于把原画面里的椅背等元素一起带入人物层）。
 
 ## 硬性约束
 
