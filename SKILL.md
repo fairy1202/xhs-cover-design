@@ -32,6 +32,7 @@ agent_created: true
   - **C｜无框左对齐**：去掉卡片，左侧一根强调色竖线，三段文字左对齐。
   - **D｜大字关键词**：去掉卡片；前半公式小号，`highlight` 关键词放大成第二视觉重心，下接辅助金句。
 - **满版渐变背景**：整张 1242×1660（3:4）画布由配色包的渐变与柔光斑铺满；不保留外层白色背景、圆角纸边或外投影。
+- **内容外扩**：文字区、玻璃照片区与底部信息区以画布中心为原点整体等比放大 1.12 倍，跟随满版背景向外扩，不再沿用旧白边框内的内缩位置。
 - **四张使用同一配色包、同一帧、同一套标题与金句、同一顶部居中排版、同一满版渐变背景；差异只在底部信息区。**
 - 候选阶段可暂存到 `<会话目录>/封面方案/<YYYYMMDD>_<标题短名>/`（已存在则加序号，不覆盖旧方案）；用户选定后按交付规则只保留最终 PNG，并清理该目录。
 
@@ -197,6 +198,7 @@ python3 <skill-dir>/scripts/render_cover_set.py \
 
 - [ ] 四张配色、帧、文案、顶部标题、满版渐变背景完全一致，只有底部信息区形式不同；
 - [ ] 画面四边没有外层白底、白边、圆角纸边或外投影；渐变与柔光斑铺满整张 3:4 画布；
+- [ ] 文字区、图片区与底部信息区已按画布中心等比外扩 1.12 倍，四周仍保留安全边距；
 - [ ] A 是原版磨砂卡片，B 是无框居中，C 是无框左对齐，D 是关键词放大；
 - [ ] B、C、D 确实没有卡片边框；短横线 / 竖线只是少量排版锚点；
 - [ ] 标题横向、无溢出、无遮挡、断句自然；
@@ -267,7 +269,7 @@ python3 <skill-dir>/scripts/render_cover_set.py \
 ## 脚本与依赖
 
 - `scripts/cover_palettes.py`：七套封面配色的有效色值 token。
-- `scripts/render_cover.py`：单张封面渲染器（默认满版渐变、无外层白边）；`--style-pack` 七选一，`--bottom-style classic|bare|bareleft|hero`，`--layout center|left|stack|right`（顶部）。
+- `scripts/render_cover.py`：单张封面渲染器（默认满版渐变、无外层白边、内容等比外扩 1.12 倍）；`--style-pack` 七选一，`--bottom-style classic|bare|bareleft|hero`，`--layout center|left|stack|right`（顶部）。
 - `scripts/render_cover_set.py`：默认一次渲染 A/B/C/D 四张底部形式并自动生成对比图；`--set title` 可切到顶部三版式。
 - `scripts/pick_front_frames.py`：ffmpeg 抽帧 + macOS Vision 正面筛选 + contact 图 + shortlist JSON + 全分辨率帧导出。
 - `scripts/face_scan.swift`：Vision 人脸 yaw/roll/pitch 扫描器（由 pick_front_frames.py 调用）。

@@ -33,6 +33,7 @@ SONG = '/System/Library/Fonts/Supplemental/Songti.ttc'
 CONTENT_LEFT = 72
 CONTENT_RIGHT = 938
 CONTENT_WIDTH = CONTENT_RIGHT - CONTENT_LEFT
+BLEED_SCALE = 1.12  # 满版模式：内容整体以画布中心等比外扩的比例
 LAYOUT_KEYS = ('center', 'left', 'stack', 'right')
 LAYOUT_LABELS = {
     'center': '居中版',
@@ -98,10 +99,10 @@ def set_theme(name):
     C_TINT_INFO = t['tint_info']
 
 
-def bleed_background():
-    """满版渐变背景：延续内页的纵向渐变和柔光斑，直接铺满 1242×1660 画布。"""
-    xlog = (np.arange(CANVAS_W, dtype=np.float32) - INNER_X)[None, :]
-    ylog = (np.arange(CANVAS_H, dtype=np.float32) - INNER_Y)[:, None]
+def bleed_background(scale=1.0, offset_x=0.0, offset_y=0.0):
+    """满版渐变背景：按内容缩放/位移映射回内页坐标，延续渐变和柔光斑铺满画布。"""
+    xlog = ((np.arange(CANVAS_W, dtype=np.float32) - offset_x) / scale)[None, :]
+    ylog = ((np.arange(CANVAS_H, dtype=np.float32) - offset_y) / scale)[:, None]
     stops_pos = np.array([0.00, 0.18, 0.36, 0.50, 0.64, 0.82, 1.00], dtype=np.float32)
     stops_col = np.array(C_STOPS, dtype=np.float32) / 255.0
     yfrac = np.clip(ylog / float(INNER_H), 0, 1)[:, 0]
@@ -670,16 +671,16 @@ def render(args):
 
     poster = composite_with_shadow(poster, tl, blur=2.4, offset=(1, 2), shadow_color=(*C_TEXT_SHADOW, 65), shadow_alpha=0.14)
 
-    # 6) 组装 1242×1660 满版成品：渐变背景铺满画布，不保留外层白底、圆角纸边或外投影
-    poster_final = poster.resize((INNER_W, INNER_H), Image.LANCZOS)
-    out = bleed_background()
-    # 只贴回页面内容区，内缩 2px 去掉旧圆角页边缘的混合像素；内容几何不变
-    content_mask = Image.new('L', (CANVAS_W, CANVAS_H), 0)
-    ImageDraw.Draw(content_mask).rounded_rectangle(
-        (INNER_X + 2, INNER_Y + 2, INNER_X + INNER_W - 2, INNER_Y + INNER_H - 2),
-        radius=26, fill=255)
-    out.paste(poster_final, (INNER_X, INNER_Y),
-              content_mask.crop((INNER_X, INNER_Y, INNER_X + INNER_W, INNER_Y + INNER_H)))
+    # 6) 组装 1242×1660 满版成品：内容以画布中心为原点等比外扩，渐变背景铺满画布；
+    #    不保留外层白底、圆角纸边或外投影。
+    poster_base = poster.resize((INNER_W, INNER_H), Image.LANCZOS)
+    scaled_w = int(round(INNER_W * BLEED_SCALE))
+    scaled_h = int(round(INNER_H * BLEED_SCALE))
+    poster_scaled = poster_base.resize((scaled_w, scaled_h), Image.LANCZOS)
+    offset_x = (CANVAS_W - scaled_w) // 2
+    offset_y = (CANVAS_H - scaled_h) // 2
+    out = bleed_background(BLEED_SCALE, offset_x, offset_y)
+    out.paste(poster_scaled, (offset_x, offset_y))
 
     base = os.path.splitext(args.out)[0]
     os.makedirs(os.path.dirname(os.path.abspath(base)), exist_ok=True)
@@ -691,6 +692,7 @@ def render(args):
     meta.update({
         'out_jpg': os.path.abspath(jpg), 'out_png': os.path.abspath(png),
         'canvas': 'full_bleed',
+        'content_scale': BLEED_SCALE,
         'colors': {
             'top': hexstr(C_MINT), 'mid': hexstr(C_MILK), 'bottom': hexstr(C_OAT),
             'glass': hexstr(C_GLASSMINT), 'accent_base': hexstr(C_ACCENT_BASE),
