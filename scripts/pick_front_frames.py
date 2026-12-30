@@ -141,7 +141,7 @@ def main():
             items.append({'time': tsec, 'score': sc, 'yaw': yaw, 'roll': roll, 'pitch': pitch,
                           'face_w': w, 'face_h': h, 'cx': cx, 'cy': cy, 'preview_src': str(fp)})
         items.sort(key=lambda x: (-x['score'], x['time']))
-        # 时间间隔去重，保留不同时间段的表情变化，方便出 3 张不同封面
+        # 时间间隔去重，保留不同时间段的候选表情，方便人工选 1 张最佳主帧
         picked, used = [], []
         for it in items:
             if all(abs(it['time'] - t0) >= args.min_gap for t0 in used):

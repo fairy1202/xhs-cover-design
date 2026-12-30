@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""把多张封面拼成一张三选一对比图。
+"""把多张封面拼成一张选择对比图（默认四选一，同风格，只变底部信息区）。
 用法：
-  python3 compare_covers.py --inputs A.jpg B.jpg C.jpg --labels "A｜定睛微笑" "B｜自然说话" "C｜轻松表情" --out 三选一对比.jpg
+  python3 compare_covers.py --inputs A.jpg B.jpg C.jpg D.jpg --labels "A｜原版卡片" "B｜无框居中" "C｜无框左对齐" "D｜大字关键词" --out 四选一对比.jpg
 """
 import argparse, os
 from PIL import Image, ImageDraw, ImageFont
@@ -17,8 +17,8 @@ def main():
     ap.add_argument('--inputs', nargs='+', required=True)
     ap.add_argument('--labels', nargs='*', default=[])
     ap.add_argument('--out', required=True)
-    ap.add_argument('--title', default='封面三选一')
-    ap.add_argument('--note', default='评论 A / B / C，我保留你选的那一版')
+    ap.add_argument('--title', default='封面四选一')
+    ap.add_argument('--note', default='同配色 · 同画面 · 同文案，仅底部信息区形式不同')
     args = ap.parse_args()
     n = len(args.inputs)
     if n < 1: raise SystemExit('至少一张图')
