@@ -214,6 +214,8 @@ def render(args):
         band_uri=band_uri, cutout_uri=cutout_uri,
         person_left=left, person_top=top, person_width=width,
         sub_size_single=sub_single, sub_size_two=sub_two, sub_weight=sub_weight,
+        title_fill='1' if getattr(args, 'title_fill', False) else '0',
+        title_bottom=round(top - 32.0, 2), title_maxw=1180,
         **colors
     )
 
@@ -260,6 +262,7 @@ def render(args):
         'headline_lines': lines,
         'subhead_px': sub_single if sub_html else None,
         'subhead_weight': sub_weight if sub_html else None,
+        'title_fill': bool(getattr(args, 'title_fill', False)),
         'highlight_applied': bool((args.highlight or '').strip()),
         'kicker': None,
         'assets': assets,
@@ -284,6 +287,8 @@ def main():
                     help='可选：副标题字号上限（px），默认单行 54 / 两行标题 46；用户要求重点突出时可调大，如 88')
     ap.add_argument('--subhead-weight', type=int, default=None, choices=(400, 700, 900),
                     help='可选：副标题字重，默认 700；强调时可传 900')
+    ap.add_argument('--title-fill', action='store_true',
+                    help='可选：标题自适应顶部背景可用区域（宽度≤1180，底部不碰人物头顶），按可用面积放大占满')
     ap.add_argument('--tag', default='', help='底部小标签，如「B端产品经理 · HARNESS」')
     ap.add_argument('--insight', default='', help='底部核心结论/金句（可含 highlight 关键词）')
     ap.add_argument('--highlight', default='', help='insight 里要用玻璃胶囊强调的关键词（必须原样出现）')

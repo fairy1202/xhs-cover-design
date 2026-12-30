@@ -97,7 +97,7 @@
 </style>
 </head>
 <body>
-<div class="stage $mode_class">
+<div class="stage $mode_class" data-title-fill="$title_fill" data-title-bottom="$title_bottom" data-title-maxw="$title_maxw">
   <div class="topblock">
     $headline_html
     $sub_html
@@ -119,6 +119,8 @@
 </div>
 <script>
 (function () {
+  var stage = document.querySelector('.stage');
+  var titleFill = stage.getAttribute('data-title-fill') === '1';
   var rules = [
     ['.l1 .fit', '.l1', 1080, 60],
     ['.l2 .fit', '.l2', 1080, 60],
@@ -127,14 +129,47 @@
     ['.bin .fitline', '.bin', 1100, 40],
     ['.bq .fit', '.bq', 1100, 22]
   ];
+  if (titleFill) {
+    // 标题自适应：按顶部背景可用宽高（到人物头顶上方）同步放大，争取占满。
+    rules = rules.slice(2);
+    var topblock = document.querySelector('.topblock');
+    var lines = document.querySelectorAll('.headline .l1, .headline .l2');
+    var base = [];
+    for (var j = 0; j < lines.length; j++) {
+      base.push([lines[j], parseFloat(getComputedStyle(lines[j]).fontSize)]);
+    }
+    var maxW = parseFloat(stage.getAttribute('data-title-maxw') || '1180');
+    var bottomLimit = parseFloat(stage.getAttribute('data-title-bottom') || '384');
+    var applyScale = function (k) {
+      for (var m = 0; m < base.length; m++) {
+        base[m][0].style.fontSize = (base[m][1] * k) + 'px';
+      }
+    };
+    var fits = function () {
+      if (topblock.getBoundingClientRect().bottom > bottomLimit + 0.5) return false;
+      var fitsEls = document.querySelectorAll('.headline .fit');
+      for (var n = 0; n < fitsEls.length; n++) {
+        if (fitsEls[n].getBoundingClientRect().width > maxW + 0.5) return false;
+      }
+      return true;
+    };
+    var k = 1.0, g = 0;
+    applyScale(k);
+    while (!fits() && k > 0.2 && g < 400) { k -= 0.01; applyScale(k); g++; }
+    while (g < 650) {
+      applyScale(k + 0.01);
+      if (!fits()) { applyScale(k); break; }
+      k += 0.01; g++;
+    }
+  }
   for (var i = 0; i < rules.length; i++) {
     var el = document.querySelector(rules[i][0]);
     var target = document.querySelector(rules[i][1]);
     if (!el || !target) continue;
-    var maxW = rules[i][2], min = rules[i][3];
+    var wLimit = rules[i][2], min = rules[i][3];
     var fs = parseFloat(getComputedStyle(target).fontSize);
     var guard = 0;
-    while (el.getBoundingClientRect().width > maxW && fs > min && guard < 240) {
+    while (el.getBoundingClientRect().width > wLimit && fs > min && guard < 240) {
       fs -= 1; target.style.fontSize = fs + 'px'; guard++;
     }
   }
