@@ -98,6 +98,28 @@ def set_theme(name):
     C_TINT_INFO = t['tint_info']
 
 
+def bleed_background():
+    """满版渐变背景：延续内页的纵向渐变和柔光斑，直接铺满 1242×1660 画布。"""
+    xlog = (np.arange(CANVAS_W, dtype=np.float32) - INNER_X)[None, :]
+    ylog = (np.arange(CANVAS_H, dtype=np.float32) - INNER_Y)[:, None]
+    stops_pos = np.array([0.00, 0.18, 0.36, 0.50, 0.64, 0.82, 1.00], dtype=np.float32)
+    stops_col = np.array(C_STOPS, dtype=np.float32) / 255.0
+    yfrac = np.clip(ylog / float(INNER_H), 0, 1)[:, 0]
+    rows = np.stack([np.interp(yfrac, stops_pos, stops_col[:, c]) for c in range(3)], axis=-1)
+    bg = np.broadcast_to(rows[:, None, :], (CANVAS_H, CANVAS_W, 3)).astype(np.float32).copy()
+
+    def blob_mix(img, color, cx, cy, rx, ry, strength):
+        w = np.exp(-(((xlog - cx) / rx) ** 2 + ((ylog - cy) / ry) ** 2)) * strength
+        return img * (1 - w[..., None]) + color[None, None, :] * w[..., None]
+
+    white = np.array([1.0, 1.0, 1.0], dtype=np.float32)
+    bg = blob_mix(bg, white, 170, 180, 430, 300, 0.09)
+    bg = blob_mix(bg, np.array(C_MINT, dtype=np.float32) / 255.0, 860, 210, 380, 270, 0.07)
+    bg = blob_mix(bg, np.array(C_CREAM, dtype=np.float32) / 255.0, 220, 1360, 400, 300, 0.07)
+    bg = blob_mix(bg, white, 820, 1420, 320, 230, 0.05)
+    return Image.fromarray((np.clip(bg, 0, 1) * 255).astype('uint8'), 'RGB')
+
+
 # ---------- 基础工具 ----------
 def grade(im, sat=0.84):
     """只做全画面轻度调色；不做人脸美颜/磨皮/美白。"""
@@ -648,16 +670,16 @@ def render(args):
 
     poster = composite_with_shadow(poster, tl, blur=2.4, offset=(1, 2), shadow_color=(*C_TEXT_SHADOW, 65), shadow_alpha=0.14)
 
-    # 6) 组装 1242x1660 成品：外框 + 圆角内页 + 柔和悬浮阴影
-    out = Image.new('RGB', (CANVAS_W, CANVAS_H), C_CLOUD)
+    # 6) 组装 1242×1660 满版成品：渐变背景铺满画布，不保留外层白底、圆角纸边或外投影
     poster_final = poster.resize((INNER_W, INNER_H), Image.LANCZOS)
-    rmask = Image.new('L', (CANVAS_W, CANVAS_H), 0)
-    ImageDraw.Draw(rmask).rounded_rectangle((INNER_X, INNER_Y, INNER_X + INNER_W, INNER_Y + INNER_H), radius=28, fill=255)
-    sh = Image.new('RGBA', (CANVAS_W, CANVAS_H), (*C_OUTER_SHADOW, 0))
-    sh.putalpha(rmask.point(lambda p: int(p * 0.17)))
-    sh = sh.filter(ImageFilter.GaussianBlur(18))
-    out = Image.alpha_composite(out.convert('RGBA'), sh).convert('RGB')
-    out.paste(poster_final, (INNER_X, INNER_Y), rmask.crop((INNER_X, INNER_Y, INNER_X + INNER_W, INNER_Y + INNER_H)))
+    out = bleed_background()
+    # 只贴回页面内容区，内缩 2px 去掉旧圆角页边缘的混合像素；内容几何不变
+    content_mask = Image.new('L', (CANVAS_W, CANVAS_H), 0)
+    ImageDraw.Draw(content_mask).rounded_rectangle(
+        (INNER_X + 2, INNER_Y + 2, INNER_X + INNER_W - 2, INNER_Y + INNER_H - 2),
+        radius=26, fill=255)
+    out.paste(poster_final, (INNER_X, INNER_Y),
+              content_mask.crop((INNER_X, INNER_Y, INNER_X + INNER_W, INNER_Y + INNER_H)))
 
     base = os.path.splitext(args.out)[0]
     os.makedirs(os.path.dirname(os.path.abspath(base)), exist_ok=True)
@@ -668,6 +690,7 @@ def render(args):
         out.resize((311, 415), Image.LANCZOS).save(base + '_缩略预览.jpg', quality=92, subsampling=0, optimize=True)
     meta.update({
         'out_jpg': os.path.abspath(jpg), 'out_png': os.path.abspath(png),
+        'canvas': 'full_bleed',
         'colors': {
             'top': hexstr(C_MINT), 'mid': hexstr(C_MILK), 'bottom': hexstr(C_OAT),
             'glass': hexstr(C_GLASSMINT), 'accent_base': hexstr(C_ACCENT_BASE),
