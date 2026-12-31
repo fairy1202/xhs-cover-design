@@ -14,6 +14,8 @@
 | `chin_a` | 托腮 / 手托下巴（照片 A） | 人物右下 |
 | `chin_b` | 托腮 / 手托下巴（照片 B） | 人物右下 |
 
+> **硬性流程：先文字方案，后出图。** 用户说「做封面」时先只交付 `封面文字方案.md`（大标题两行、高亮词、每张信息卡的逐条文字），等用户明确确认文字后才运行渲染脚本出这 3 张 PNG。确认前不生成任何图片/预览图/对比图。模板见 [`references/text_plan_template.md`](references/text_plan_template.md)。
+
 **三张共同规则**
 
 - 顶部保持**大标题**：两行标题，第一行大号强调色；第二行深墨色，关键词可高亮并加手绘下划线。不默认加「一条视频看懂」等小字眉题。
@@ -22,6 +24,10 @@
 - 交付 3 张候选；用户选定后只保留最终 PNG，放在成片同级的会话目录。
 
 ## 用法
+
+```bash
+# 0. 先写封面文字方案.md，用 present_files 展示并等用户确认文字（此步不渲染）
+```
 
 ```bash
 # 三张动作各渲染一张（示例：Harness）
@@ -58,6 +64,7 @@ python3 scripts/render_infocard_cover.py \
 
 - `SKILL.md`：完整流程、三动作规则、动态卡片规则与检查清单
 - `references/infocard_spec.md`：当前默认方案的详细规格与卡片 JSON 字段
+- `references/text_plan_template.md`：封面文字方案模板（出图前必须先确认）
 - `references/palette_guide.md`：七套配色的沿用规则与色板
 - `references/style_spec.md`：旧版「双标题渐变区·人像破框」历史规格（回退用）
 - `scripts/render_infocard_cover.py`：当前默认渲染器
