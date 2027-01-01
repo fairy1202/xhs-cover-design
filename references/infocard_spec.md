@@ -102,6 +102,9 @@
 - **右下人物（chin_a / chin_b）**：左侧上下两张卡 `x36`；第一张 `y520 w500 size m rotate -2`（H/lead/big/quote），第二张 `y956 w500 size m rotate 2`（pill/icons 2 列）。见 `assets/cards-examples/chin_left_stack.json`。
 - **合并单卡（可选）**：`x30 y520 w540 size l rotate -2`，按 badge → lead → big → pill → icons（4 列）→ quote 排列；见 `assets/cards-examples/single_merged_card.json`。不是默认，但可用于验证卡数/位置/内容动态调整。
 
+- **玻璃大卡＋金句＋关键词列（2027-01-01 新增参考，用户确认）**：顶部同款大标题；下方一张 1092×1192 的大玻璃卡（`left:76px; top:414px`）（白色 2px 描边、44px 圆角、白→中/底部玻璃渐变、柔影与内高光）；卡内左上放金句一行（现行确认版：「能力向上 价值下沉」，中间用空格、不用逗号），左下关键词竖排（PingFang SC semibold，强调色小圆点），右下人物（示例为托腮A，人物在卡片前方）；不用黑色线框、不用小卡片。关键词须来自当期正片/文案并获用户确认。参考图：`assets/cards-examples/reference_big_glass_card_keywords.png`。
+- **样式避坑（2027-01-01 总结）**：草图/参考图只约束结构、不替换玻璃卡皮肤，禁止黑色线条框；标题与卡片间距收紧（标题组 `top≈82px`、卡片 `top≈414px`，字底到卡沿约 60–80px）；金句按确认稿一行空格断句、不加逗号（本样式：「能力向上 价值下沉」）；比较词「VS」用强调色无衬线粗体单独区分；关键词须来自正片并经用户确认。
+
 ## 5. 配色 token
 
 七套配色沿用 `scripts/cover_palettes.py`。海盐蓝当前已确认：

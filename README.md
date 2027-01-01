@@ -23,6 +23,12 @@
 - 配色沿用剪辑阶段确认的配色包，不按画面/穿搭重新选色；人物保持登记动作和比例，不美颜、不改手势。
 - 交付 3 张候选；用户选定后只保留最终 PNG，放在成片同级的会话目录。
 
+## 额外参考卡片样式：玻璃大卡＋金句＋关键词列
+
+![玻璃大卡＋金句＋关键词列参考](assets/cards-examples/reference_big_glass_card_keywords.png)
+
+新增于 2027-01-01。顶部大标题组；下方一大张玻璃卡（白描边、44px 圆角、白→中/底部玻璃渐变、柔影、内高光），卡内左上金句一行、左下关键词竖排（强调色小圆点）、右下人物（人物在卡前）。标题比较词「VS」用强调色无衬线粗体单独区分；关键词须来自正片/文案并经用户确认。完整参数与避坑见 [`SKILL.md`](SKILL.md) 与 [`references/infocard_spec.md`](references/infocard_spec.md)。
+
 ## 用法
 
 ```bash
@@ -72,7 +78,7 @@ python3 scripts/render_infocard_cover.py \
 - `scripts/render_cover.py`、`popout_template.html` 等：旧版回退
 - `scripts/pick_front_frames.py`、`find_quotes.py`、`subject_mask.swift`：选帧 / 金句 / 新照片抠像辅助
 - `assets/person-actions/`：三种人物动作透明抠像
-- `assets/cards-examples/`：双卡左右 / 左侧上下 / 单卡合并 示例 JSON
+- `assets/cards-examples/`：双卡左右 / 左侧上下 / 单卡合并示例 JSON，及 `reference_big_glass_card_keywords.png` 玻璃大卡＋关键词列参考图
 
 ## 依赖
 
