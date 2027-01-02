@@ -1,0 +1,26 @@
+[
+  {
+    "x": 20, "y": 556, "w": 360, "size": "s", "rotate": -3,
+    "blocks": [
+      {"type": "icons", "columns": 1, "items": [
+        {"icon": "flow", "label": "复用"}
+      ]}
+    ]
+  },
+  {
+    "x": 441, "y": 556, "w": 360, "size": "s", "rotate": 0,
+    "blocks": [
+      {"type": "icons", "columns": 1, "items": [
+        {"icon": "layers", "label": "上下文"}
+      ]}
+    ]
+  },
+  {
+    "x": 862, "y": 556, "w": 360, "size": "s", "rotate": 3,
+    "blocks": [
+      {"type": "icons", "columns": 1, "items": [
+        {"icon": "check", "label": "验证"}
+      ]}
+    ]
+  }
+]

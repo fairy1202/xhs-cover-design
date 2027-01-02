@@ -10,7 +10,7 @@
 每期变化的内容（关键词/大标题、书封图片等）仍由当期封面文字方案确认后传入。
 """
 
-# 两个栏目共用的栏目头胶囊（深海盐蓝渐变 + 白描边 + 柔影）。
+# 各栏目共用的栏目头胶囊基础样式：badge 渐变随封面配色包变化 + 白描边 + 柔影。
 SERIES_TAG_CSS = """
   .series-tag {
     position:absolute; left:50%; top:42px; transform:translateX(-50%);
@@ -63,6 +63,7 @@ PRODUCT100_MASTHEAD = (
 # 胶囊 top:42px、高 78px（含 2px 描边），墨迹底约 120px；标题组下移到 146px。
 PRODUCT100_CSS = SERIES_TAG_CSS + """
   /* ---- 栏目「产品100问」固定栏目头 ---- */
+  /* 栏目头沿用本期配色包的 badge 渐变变量（如杏桃香槟即暖杏棕渐变），不固定为海盐蓝深青 */
   /* 标题下移、微缩；人物水平居中 */
   .series-product100 .title { top:146px; }
   .series-product100 .l1-fit { font-size:280px; }

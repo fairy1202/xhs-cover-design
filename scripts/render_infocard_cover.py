@@ -352,6 +352,7 @@ def render(args):
         series_css=series['css'] if series else '',
         stage_class=series['stage_class'] if series else '',
         series_extra_html=extra_html,
+        spark_shift_y='%dpx' % args.spark_shift_y,
         **colors)
 
     out = args.out
@@ -385,7 +386,8 @@ def render(args):
             'column_tag': series['label'] if series else '',
             'out_png': out_png, 'size': [CANVAS_W, CANVAS_H], 'headline_lines': headline_lines,
             'highlight': args.highlight or '', 'card_count': len(cards),
-            'book_cover': book_cover_out, 'cutout': str(cutout)}
+            'book_cover': book_cover_out, 'cutout': str(cutout),
+            'spark_shift_y': args.spark_shift_y}
     print(json.dumps(meta, ensure_ascii=False))
     return meta
 
@@ -408,6 +410,8 @@ def main():
     ap.add_argument('--out', required=True, help='输出 PNG 路径')
     ap.add_argument('--cutout', default=None, help='可选：覆盖内置动作的透明人物 PNG')
     ap.add_argument('--person-style', default=None, help='可选：覆盖人物 CSS 定位（如 left:50%;bottom:0;width:950px;transform:translateX(-50%);）')
+    ap.add_argument('--spark-shift-y', type=int, default=0,
+                    help='可选：整体上下平移三枚星芒装饰（px）；三图标三卡布局用 -89，默认 0 不改变其他版式')
     args = ap.parse_args()
     try:
         render(args)

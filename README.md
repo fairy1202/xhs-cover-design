@@ -29,7 +29,7 @@
 
 属于「产品100问」栏目时，不走默认三动作，改为栏目固定配置：
 
-- **固定栏目名**：每张封面顶部居中显示「产品100问」胶囊栏目头。深海盐蓝渐变 + 白描边 + 柔影，左侧线稿灯泡；`产品`/`问` 为 Songti SC Black，`100` 为 Helvetica Neue Bold 米白色，数字单独强调。位置 `top:42px`、水平居中、高 78px；配深青 `#458F93 → #2F6C72 → #1E4E55` 渐变。
+- **固定栏目名**：每张封面顶部居中显示「产品100问」胶囊栏目头。胶囊底色跟随本期封面配色包的 `badge` 渐变（杏桃香槟为暖杏棕渐变；海盐蓝为深青 `#458F93 → #2F6C72 → #1E4E55`）+ 白描边 + 柔影，左侧线稿灯泡；`产品`/`问` 为 Songti SC Black，`100` 为 Helvetica Neue Bold 米白色，数字单独强调。位置 `top:42px`、水平居中、高 78px。
 - **固定人物**：只用 `assets/person-actions/product100_ask.png`（食指向上、像在提问），人物**水平居中、底部对齐**、高 1040px，不改手势/表情、不美颜；原图右上角的小灯泡贴纸不进入人物抠像。
 - **固定输出**：只出 **1 张 1242×1660 PNG**，不再三动作各一张。仍然必须先给文字方案、等用户确认后才渲染。
 - **无卡片**：不使用任何信息卡片（无小卡、无合并玻璃卡、无 badge/lead/big/quote/pill/icons 卡片元素）；封面只有栏目头、大标题和居中人物。当期文字收敛在大标题两行里。标题组下移到 `top:146px`（第一行上限 280px、第二行 110px）。
@@ -97,6 +97,10 @@ python3 scripts/render_infocard_cover.py \
 
 新增于 2027-01-01。顶部大标题组；下方一大张玻璃卡（白描边、44px 圆角、白→中/底部玻璃渐变、柔影、内高光），卡内左上金句一行、左下关键词竖排（强调色小圆点）、右下人物（人物在卡前）。标题比较词「VS」用强调色无衬线粗体单独区分；关键词须来自正片/文案并经用户确认。完整参数与避坑见 [`SKILL.md`](SKILL.md) 与 [`references/infocard_spec.md`](references/infocard_spec.md)。
 
+## 三图标关键词卡（2027-01-02）
+
+信息卡只剩三个并列图标关键词时，拆成三张独立小卡（每张一个图标标签，不合并成三列卡）。`hands_open` 基准为 `x=20/441/862`、`y=556`、`w=360`、`size=s`、`rotate=-3/0/3`；卡片贴近人物，不要为了避让星芒把卡抬高。三卡占用原星芒区时，星芒整体上移 89px，落在标题与卡片之间：渲染时加 `--spark-shift-y -89`（默认 `0`，不影响其他版式）。示例 JSON 为 `assets/cards-examples/hands_open_three_icons.json`，仍须先确认文字方案。详见 [`SKILL.md`](SKILL.md)。
+
 ## 用法
 
 ```bash
@@ -122,6 +126,14 @@ python3 scripts/render_infocard_cover.py \
   --headline "Harness|B端产品经理的新机会" --highlight "新机会" \
   --cards-file assets/cards-examples/chin_left_stack.json \
   --out "/path/方案3_托腮B.png"
+
+# 三图标拆三卡（双手摊开）：星芒上移，避免压住卡片
+python3 scripts/render_infocard_cover.py \
+  --style-pack "海盐蓝" --action hands_open \
+  --headline "10分钟学会写 Skill|普通人能写 · 附会议纪要实操" --highlight "会议纪要" \
+  --cards-file assets/cards-examples/hands_open_three_icons.json \
+  --spark-shift-y -89 \
+  --out "/path/三图标三卡_双手摊开.png"
 ```
 
 - **配色包**：海盐蓝 / 雾玫粉 / 杏桃香槟 / 薰衣月砂 / 森雾亚麻 / 晴空柔黄 / 竹月茶金，七选一并沿用剪辑确认。
@@ -129,9 +141,10 @@ python3 scripts/render_infocard_cover.py \
 - **卡片**：由 JSON 描述，参考 [`assets/cards-examples/`](assets/cards-examples/)：
   - `hands_open_plan1.json`：左右双卡；
   - `chin_left_stack.json`：左侧上下双卡；
-  - `single_merged_card.json`：所有信息合并为一张长卡。
+  - `single_merged_card.json`：所有信息合并为一张长卡；
+  - `hands_open_three_icons.json`：三个图标关键词各自一张卡（`hands_open`，配 `--spark-shift-y -89`）。
 - **卡片 block 类型**：`badge`、`lead`、`big`、`quote`、`pill`、`icons`（1–4 列）；可用图标见 [`references/infocard_spec.md`](references/infocard_spec.md)。
-- 可选 `--cutout` 覆盖人物抠像、`--person-style` 覆盖人物 CSS 定位。
+- 可选 `--cutout` 覆盖人物抠像、`--person-style` 覆盖人物 CSS 定位、`--spark-shift-y` 平移三枚星芒（默认 `0px`）。
 - 栏目封面：`--series 产品100问`、`--series 产品书单`、`--series "DSH产品研究"`、`--series "AI知识"`。前两个栏目人物与栏目头已锁定，不要同时传 `--cutout` / `--person-style`；后两个沿用默认三动作/大标题/动态信息卡，需传 `--action` 与 `--cards-file`。
 - 书封：仅「产品书单」支持 `--book-cover "/path/书封.png"`，可重复两次（上/下顺序）；不传则渲染上下两个「书封面展示位」占位。
 - 需要新动作素材时：用户提供清晰照片 → `scripts/subject_mask.swift` 抠像 → 放入 `assets/person-actions/` 并更新 `render_infocard_cover.py` 的 `ACTION_PRESETS`。
@@ -154,7 +167,7 @@ python3 scripts/render_infocard_cover.py \
 - `scripts/series_presets.py`：四个栏目的固定栏目头、固定人物/动作、配套排布
 - `references/text_plan_template_product100.md`：产品100问文字方案模板
 - `references/text_plan_template_productbook.md`：产品书单文字方案模板
-- `assets/cards-examples/`：双卡左右 / 左侧上下 / 单卡合并示例 JSON，及 `reference_big_glass_card_keywords.png` 玻璃大卡＋关键词列参考图
+- `assets/cards-examples/`：双卡左右 / 左侧上下 / 单卡合并 / 三图标三卡示例 JSON，及 `reference_big_glass_card_keywords.png` 玻璃大卡＋关键词列参考图
 
 ## 依赖
 
