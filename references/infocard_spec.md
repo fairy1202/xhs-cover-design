@@ -9,6 +9,7 @@
 - 每次封面默认 **3 张**，分别用 `hands_open`、`chin_a`、`chin_b` 三个动作，各一张。
 - 除非用户当次指定只做某一个动作或另给人物。
 - 栏目「**产品100问**」是固定例外：只出 **1 张**，固定使用 `ask_up` 举手提问抠像，并带固定栏目头；见 3.1。
+- 栏目「**产品书单**」是固定例外：只出 **1 张**，固定使用 `book_stack` 抱书抠像、顶部固定栏目头、每期 1 个关键词、左侧固定书封展示位；见 3.2。
 - 配色沿用剪辑阶段确认的配色包（海盐蓝等七套）；颜色决定背景、墨色、强调色、玻璃卡颜色；不得自行换色。
 
 ## 2. 顶部大标题（三张共用）
@@ -21,7 +22,7 @@
 - `--highlight`：第二行内原样出现的词切成 accent 色，并在其下方画手绘弧线（强调色，透明度约 .72）。示例：`Harness|B端产品经理的新机会` + `新机会`。
 - 默认不加「一条视频看懂」之类顶部小字眉题。
 
-## 3. 三种人物动作预设
+## 3. 人物动作预设（三种默认 + 栏目专用）
 
 | action | 透明抠像 | 位置 / 尺寸 | 备注 |
 |---|---|---|---|
@@ -29,6 +30,7 @@
 | `chin_a` | `assets/person-actions/chin_a.png` | `right:0; bottom:0; height:850px` | 托腮 A，人物右下 |
 | `chin_b` | `assets/person-actions/chin_b.png` | `right:0; bottom:0; height:850px` | 托腮 B，人物右下 |
 | `ask_up` | `assets/person-actions/product100_ask.png` | `left:50%; bottom:0; height:1040px; transform:translateX(-50%)` | 举手提问、食指向上；**产品100问专用**，不进默认三动作 |
+| `book_stack` | `assets/person-actions/productbook_stack.png` | `right:0; bottom:0; height:960px` | 抱着一摞书；**产品书单专用**，不进默认三动作 |
 
 - 人物层 z-index 20；卡片 z-index 30（卡片压在前面，但不要挡脸、挡手）。
 - 人物投影：`drop-shadow(0 24px 34px rgba(30,58,66,.22))` + `drop-shadow(0 4px 8px rgba(30,58,66,.10))`。
@@ -48,6 +50,19 @@
 - **配色**：`--style-pack` 可省略，栏目默认海盐蓝；若当期剪辑已确认其他配色包，显式传入并沿用。
 - 实现：`scripts/series_presets.py`（栏目头 HTML/CSS、`ask_up` 绑定、标题偏移）；模板占位 `$series_css` / `$series_html` / `$stage_class`。
 - 参考图：`assets/series/product100_style_reference.png`（示例标题、居中人物、无卡片，仅用于样式参考，不是任何一期确认稿）。
+
+### 3.2 栏目预设：「产品书单」
+
+- 触发：当期视频/会话目录属于「产品书单」栏目；渲染时加 `--series 产品书单`。
+- 固定输出 **1 张** 1242×1660 PNG；仍是「先文字方案、确认后出图」。
+- **固定栏目头**：与产品100问相同的顶部居中胶囊（`top:42px`、高 78px、水平居中、深海盐蓝渐变 + 白描边 + 柔影），文案固定为 `产品书单`；左侧 38px 线稿打开书本图标（`#FFF6DD`），`产品` Songti SC Black 41px 白色，`书单` Songti SC Black 46px 米白 `#FFF3D2`。
+- **本期关键词**：每期只展示 1 个关键词，用 `--headline` 传入，作大标题：`.title top:146px`；第一行上限 300px（强调色 Songti SC Black；两行时第二行上限 110px、间距 18px）。宽度自动压到 ≤1150px。关键词必须来自当期文案并获确认，不编造。
+- **固定人物**：`book_stack` 只用 `productbook_stack.png`（源图见项目 `海盐蓝封面示意图/人物动作/05_抱书推荐_原图.png`；抠像同目录 `05_抱书推荐_抠像.png`），人物右下、`height:960px`、底对齐；保留手里的一摞书，不美颜、不改动作、不裁书。栏目模式禁止换 action，禁止 `--cutout` / `--person-style` 覆盖。
+- **书封展示位**：固定左侧 `left:56px; top:480px; width:400px; height:540px`、圆角 30px、白玻璃描边与柔影、`z-index:15`。未传 `--book-cover` 时显示线稿书本 +「书封面展示位」占位；传 `--book-cover` 时以 `<img>` 等比完整显示（`object-fit:contain`，白底，不裁切）。不传书封或用户明确确认占位时，才保留占位态。
+- **不使用任何卡片**：`card_count=0`，不传 `--cards-file`；除关键词外不增加金句/标签/卡片；脚本会拒绝给该栏目传卡片文件。
+- **配色**：`--style-pack` 可省略，栏目默认海盐蓝；沿用当期剪辑确认的配色包时可显式传入。
+- 实现：`scripts/series_presets.py`（`book_stack` 绑定、栏目头、书封展示位、CSS）；模板占位 `$series_css` / `$series_html` / `$series_extra_html` / `$stage_class`。`--book-cover` 仅产品书单支持。
+- 参考图：`assets/series/productbook_style_reference.png`（示例关键词「产品思维」，书封位留空；仅用于样式参考，不是任何一期确认稿）。模板见 `references/text_plan_template_productbook.md`。
 
 ## 4. 动态信息卡
 
@@ -135,6 +150,7 @@
 
 - 3 张均 1242×1660，分别为三种动作；
 - 产品100问：只有 1 张，人物为 `ask_up`；顶部居中「产品100问」栏目头完整清晰、每期同位置同皮肤；人物水平居中、底对齐，头/手/脸完整；**完全无信息卡片**；
+- 产品书单：只有 1 张，人物为 `book_stack`；顶部居中「产品书单」栏目头完整清晰、每期同位置同皮肤；大标题=确认后的本期关键词；左侧 400×540 书封展示位完整不遮挡，真实书封等比不裁切（或确认保留占位）；**完全无信息卡片**；
 - 顶部大标题完整，不缩小到难读，不压人物/卡片；
 - 人物手势完整：双手摊开的两只手都在画内；托腮动作的胳膊、手、脸没有被截断；
 - 卡片按内容动态排布：宁可合并成一张，也不要为了凑两张硬拆；不要溢出或遮脸遮手；

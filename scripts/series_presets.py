@@ -2,12 +2,38 @@
 # -*- coding: utf-8 -*-
 """栏目级封面预设。
 
-栏目预设负责三件「不随每期内容变化」的事：
+栏目预设负责「不随每期内容变化」的事：
   1. 固定栏目名（文案不可被当期命令行覆盖）；
   2. 固定人物抠像（该栏目只用自己的登记动作）；
   3. 固定栏目名的样式、位置，以及与之配套的标题/人物默认排布。
 
-每期的大标题、高亮词与信息卡文字仍由当期的封面文字方案决定。
+每期变化的内容（关键词/大标题、书封图片等）仍由当期封面文字方案确认后传入。
+"""
+
+# 两个栏目共用的栏目头胶囊（深海盐蓝渐变 + 白描边 + 柔影）。
+SERIES_TAG_CSS = """
+  .series-tag {
+    position:absolute; left:50%; top:42px; transform:translateX(-50%);
+    z-index:40; display:flex; align-items:center; justify-content:center;
+    height:78px; padding:0 34px 0 26px; border-radius:999px;
+    color:#FBFDF8; white-space:nowrap;
+    background:linear-gradient(135deg, var(--badge-a) 0%, var(--badge-b) 52%, var(--badge-c) 100%);
+    border:2px solid rgba(255,255,255,.94);
+    box-shadow:0 14px 26px rgba(var(--ink-rgb),.22), 0 4px 8px rgba(var(--ink-rgb),.08),
+      inset 0 2px 0 rgba(255,255,255,.32), inset 0 -6px 12px rgba(18,50,56,.16);
+  }
+  .series-tag .tag-bulb { width:36px; height:36px; margin-right:10px; color:#FFF6DD; flex:none; }
+  .series-tag .tag-book { width:38px; height:38px; margin-right:11px; color:#FFF6DD; flex:none; }
+  .series-tag .tag-name {
+    font-family:"Songti SC","STSong","Songti TC",serif;
+    font-weight:900; font-size:41px; line-height:1; letter-spacing:.04em;
+  }
+  .series-tag .tag-strong { color:#FFF3D2; font-size:46px; letter-spacing:.03em; }
+  .series-tag .tag-num {
+    font-family:"Helvetica Neue","Arial Black",Arial,sans-serif;
+    font-weight:800; font-size:58px; line-height:1; letter-spacing:-.02em;
+    color:#FFF3D2; margin:0 7px 4px;
+  }
 """
 
 # 栏目名里「100」用无衬线粗体单独强调，两侧中文保持宋体 Black。
@@ -26,36 +52,74 @@ PRODUCT100_MASTHEAD = (
     '</div>'
 )
 
-# 顶部居中胶囊：深海盐蓝渐变 + 白描边 + 柔影；灯泡线稿呼应本期人物的提问手势。
+# 顶部居中胶囊；灯泡线稿呼应本期人物的提问手势。
 # 胶囊 top:42px、高 78px（含 2px 描边），墨迹底约 120px；标题组下移到 146px。
-PRODUCT100_CSS = """
+PRODUCT100_CSS = SERIES_TAG_CSS + """
   /* ---- 栏目「产品100问」固定栏目头 ---- */
-  .series-tag {
-    position:absolute; left:50%; top:42px; transform:translateX(-50%);
-    z-index:40; display:flex; align-items:center; justify-content:center;
-    height:78px; padding:0 34px 0 26px; border-radius:999px;
-    color:#FBFDF8; white-space:nowrap;
-    background:linear-gradient(135deg, var(--badge-a) 0%, var(--badge-b) 52%, var(--badge-c) 100%);
-    border:2px solid rgba(255,255,255,.94);
-    box-shadow:0 14px 26px rgba(var(--ink-rgb),.22), 0 4px 8px rgba(var(--ink-rgb),.08),
-      inset 0 2px 0 rgba(255,255,255,.32), inset 0 -6px 12px rgba(18,50,56,.16);
-  }
-  .series-tag .tag-bulb { width:36px; height:36px; margin-right:10px; color:#FFF6DD; flex:none; }
-  .series-tag .tag-name {
-    font-family:"Songti SC","STSong","Songti TC",serif;
-    font-weight:900; font-size:41px; line-height:1; letter-spacing:.04em;
-  }
-  .series-tag .tag-num {
-    font-family:"Helvetica Neue","Arial Black",Arial,sans-serif;
-    font-weight:800; font-size:58px; line-height:1; letter-spacing:-.02em;
-    color:#FFF3D2; margin:0 7px 4px;
-  }
-
-  /* ---- 与前缀栏目头配套：标题下移、微缩；人物固定在右下 ---- */
+  /* 标题下移、微缩；人物水平居中 */
   .series-product100 .title { top:146px; }
   .series-product100 .l1-fit { font-size:280px; }
   .series-product100 .l2 { margin-top:18px; }
   .series-product100 .l2-fit { font-size:110px; }
+"""
+
+# 栏目「产品书单」：顶部固定栏目头，下方大关键词，左侧书封展示位，人物右下。
+BOOKLIST_MASTHEAD = (
+    '<div class="series-tag" role="img" aria-label="固定栏目：产品书单">'
+    '<svg class="tag-book" viewBox="0 0 48 48" fill="none" stroke="currentColor" '
+    'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M24 13 C19 9 12 8 6 9 V37 C12 36 19 37 24 41 '
+    'C29 37 36 36 42 37 V9 C36 8 29 9 24 13 Z"/>'
+    '<path d="M24 13 V41"/>'
+    '<path d="M11 16 C15 15.6 18 16.4 21 18 M11 23 C15 22.6 18 23.4 21 25 '
+    'M11 30 C15 29.6 18 30.4 21 32"/>'
+    '<path d="M27 18 C30 16.4 33 15.6 37 16 M27 25 C30 23.4 33 22.6 37 23 '
+    'M27 32 C30 30.4 33 29.6 37 30"/>'
+    '</svg>'
+    '<span class="tag-name">产品</span><span class="tag-name tag-strong">书单</span>'
+    '</div>'
+)
+
+BOOKLIST_BOOK_SLOT = (
+    '<div class="book-slot" role="img" aria-label="书封面展示位">'
+    '<div class="book-placeholder">'
+    '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<rect x="13" y="7" width="38" height="50" rx="5"/>'
+    '<path d="M23 7 V57"/><path d="M32 22 H43 M32 30 H43"/>'
+    '</svg>'
+    '<span>书封面展示位</span>'
+    '</div>'
+    '</div>'
+)
+
+BOOKLIST_CSS = SERIES_TAG_CSS + """
+  /* ---- 栏目「产品书单」：大关键词 + 左侧书封展示位 ---- */
+  .series-booklist .title { top:146px; }
+  .series-booklist .l1-fit { font-size:300px; }
+  .series-booklist .l2 { margin-top:18px; }
+  .series-booklist .l2-fit { font-size:110px; }
+
+  .book-slot {
+    position:absolute; left:56px; top:480px; width:400px; height:540px;
+    z-index:15; border-radius:30px; overflow:hidden;
+    background:linear-gradient(160deg, rgba(255,255,255,.58) 0%, rgba(255,255,255,.30) 100%);
+    border:2px solid rgba(255,255,255,.95);
+    box-shadow:0 30px 48px rgba(var(--ink-rgb),.18), 0 10px 20px rgba(var(--ink-rgb),.08),
+      inset 0 2px 0 rgba(255,255,255,.9), inset 0 -22px 44px rgba(var(--glass-rgb),.14);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .book-slot > img { width:100%; height:100%; object-fit:contain; display:block; background:#fff; }
+  .book-placeholder {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:22px; color:rgba(var(--accent-rgb),.58);
+  }
+  .book-placeholder svg { width:112px; height:112px; opacity:.74; }
+  .book-placeholder span {
+    font-family:"PingFang SC","Helvetica Neue",sans-serif;
+    font-weight:600; font-size:29px; letter-spacing:.12em; white-space:nowrap;
+    color:rgba(var(--accent-rgb),.64);
+  }
 """
 
 SERIES_PRESETS = {
@@ -71,5 +135,18 @@ SERIES_PRESETS = {
         # 用户最终确认：栏目不使用任何信息卡片。
         'card_count': 0,
         'note': '人物水平居中、底对齐（举手提问）；不使用任何信息卡片，封面只有栏目头＋大标题＋人物。',
+    },
+    '产品书单': {
+        'label': '产品书单',
+        'action': 'book_stack',
+        'style_pack': '海盐蓝',
+        'stage_class': 'series-booklist',
+        'masthead_html': BOOKLIST_MASTHEAD,
+        'css': BOOKLIST_CSS,
+        'output_count': 1,
+        'card_count': 0,
+        # 固定显示书封面展示位；有真实书封时用 --book-cover 传入图片并等比完整显示。
+        'book_slot_html': BOOKLIST_BOOK_SLOT,
+        'note': '人物右下（抱书推荐）；顶部固定栏目头，大标题是本期关键词，左侧固定书封展示位，不使用信息卡片。',
     },
 }

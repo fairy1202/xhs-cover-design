@@ -5,7 +5,7 @@
 
 特点：
   - 顶部大标题（两行）：第一行大号强调色；第二行深色，可把 highlight 高亮并画手绘下划线；
-  - 人物动作素材为透明抠像，内置三种已登记动作：hands_open / chin_a / chin_b；
+  - 人物动作素材为透明抠像，内置三种默认动作 hands_open / chin_a / chin_b，以及栏目专用 ask_up / book_stack；
   - 信息卡数量、位置、大小、内容由 --cards-file 的 JSON 决定（1 张、2 张或更多）；
   - 标题两行自动缩以适配宽度；输出 1242×1660 PNG；
   - 配色可沿用海盐蓝等七套配色（默认都用同一布局；卡片色由配色 token 派生）。
@@ -73,6 +73,17 @@ ACTION_PRESETS = {
         'cutout': ASSETS / 'product100_ask.png',
         'person_style': 'left:50%; bottom:0; height:1040px; width:auto; transform:translateX(-50%);',
     },
+    'book_stack': {
+        'label': '抱书推荐（人物右下；产品书单专用）',
+        'cutout': ASSETS / 'productbook_stack.png',
+        'person_style': 'right:0; bottom:0; height:960px; width:auto;',
+    },
+}
+
+# 栏目专用人物动作：不带对应 --series 时直接拒绝，避免混进默认三动作。
+RESERVED_ACTIONS = {
+    'ask_up': '产品100问',
+    'book_stack': '产品书单',
 }
 
 ICONS = {
@@ -262,8 +273,9 @@ def render(args):
             raise ValueError('栏目「%s」的人物站位已固定，不能使用 --person-style 覆盖' % series['label'])
         style_pack = args.style_pack or series.get('style_pack')
     else:
-        if action_id == 'ask_up':
-            raise ValueError('ask_up 是栏目「产品100问」的固定人物，请加 --series 产品100问')
+        if action_id in RESERVED_ACTIONS:
+            raise ValueError('%s 是栏目「%s」的固定人物，请加 --series %s'
+                             % (action_id, RESERVED_ACTIONS[action_id], RESERVED_ACTIONS[action_id]))
         if not args.style_pack:
             raise ValueError('非栏目封面需要 --style-pack，沿用剪辑阶段确认的配色')
         style_pack = args.style_pack
@@ -283,6 +295,23 @@ def render(args):
     elif not cards:
         raise ValueError('非栏目封面需要 --cards-file（动态信息卡）')
     cards_html = '\n  '.join(build_card(c, i) for i, c in enumerate(cards))
+
+    # 栏目附加展示位：目前只有「产品书单」的书封面位。
+    extra_html = ''
+    book_cover_out = ''
+    if series and series.get('book_slot_html'):
+        if args.book_cover:
+            book_path = Path(args.book_cover).resolve()
+            if not book_path.exists():
+                raise FileNotFoundError('找不到书封面图片：' + str(book_path))
+            extra_html = ('<div class="book-slot" role="img" aria-label="书封面展示位">'
+                          '<img src="%s" alt="书封面"></div>' % book_path.as_uri())
+            book_cover_out = str(book_path)
+        else:
+            extra_html = series['book_slot_html']
+    elif args.book_cover:
+        raise ValueError('只有栏目「产品书单」支持 --book-cover')
+
     preset = ACTION_PRESETS[action_id]
     cutout = Path(args.cutout).resolve() if args.cutout else preset['cutout'].resolve()
     if not cutout.exists():
@@ -294,6 +323,7 @@ def render(args):
         series_html=series['masthead_html'] if series else '',
         series_css=series['css'] if series else '',
         stage_class=series['stage_class'] if series else '',
+        series_extra_html=extra_html,
         **colors)
 
     out = args.out
@@ -324,10 +354,10 @@ def render(args):
             raise RuntimeError('输出尺寸应为 1242×1660，实际 %s' % (im.size,))
     meta = {'style_pack': style_pack, 'action': action_id, 'action_label': preset['label'],
             'series': series['label'] if series else '',
-            'column_tag': '产品100问' if series else '',
+            'column_tag': series['label'] if series else '',
             'out_png': out_png, 'size': [CANVAS_W, CANVAS_H], 'headline_lines': headline_lines,
             'highlight': args.highlight or '', 'card_count': len(cards),
-            'cutout': str(cutout)}
+            'book_cover': book_cover_out, 'cutout': str(cutout)}
     print(json.dumps(meta, ensure_ascii=False))
     return meta
 
@@ -339,11 +369,14 @@ def main():
     ap.add_argument('--series', default=None, choices=list(SERIES_PRESETS),
                     help='栏目：产品100问（固定栏目名+人物抠像+站位，只出 1 张）')
     ap.add_argument('--action', default=None, choices=list(ACTION_PRESETS),
-                    help='人物动作；栏目封面可省略（产品100问固定为 ask_up）')
-    ap.add_argument('--headline', required=True, help='大标题；用 | 分两行：第一行大号强调色，第二行深色可高亮')
+                    help='人物动作；栏目封面可省略（产品100问 ask_up / 产品书单 book_stack）')
+    ap.add_argument('--headline', required=True,
+                    help='大标题；用 | 分两行：第一行大号强调色，第二行深色可高亮；产品书单传本期关键词')
     ap.add_argument('--highlight', default='', help='可选：第二行里要高亮并画手绘下划线的词（原样出现）')
     ap.add_argument('--cards-file', default=None,
-                    help='信息卡 JSON 文件；栏目「产品100问」不使用卡片，不要传')
+                    help='信息卡 JSON 文件；栏目「产品100问」「产品书单」不使用卡片，不要传')
+    ap.add_argument('--book-cover', default=None,
+                    help='可选：书封面图片路径（仅产品书单）；不传则渲染书封面展示位占位')
     ap.add_argument('--out', required=True, help='输出 PNG 路径')
     ap.add_argument('--cutout', default=None, help='可选：覆盖内置动作的透明人物 PNG')
     ap.add_argument('--person-style', default=None, help='可选：覆盖人物 CSS 定位（如 left:50%;bottom:0;width:950px;transform:translateX(-50%);）')
