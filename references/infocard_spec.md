@@ -28,7 +28,7 @@
 | `hands_open` | `assets/person-actions/hands_open.png` | `left:50%; bottom:0; width:950px; transform:translateX(-50%)` | 双手摊开，居中偏下；两只手都在画面内 |
 | `chin_a` | `assets/person-actions/chin_a.png` | `right:0; bottom:0; height:850px` | 托腮 A，人物右下 |
 | `chin_b` | `assets/person-actions/chin_b.png` | `right:0; bottom:0; height:850px` | 托腮 B，人物右下 |
-| `ask_up` | `assets/person-actions/product100_ask.png` | `right:0; bottom:0; height:920px` | 举手提问、食指向上；**产品100问专用**，不进默认三动作 |
+| `ask_up` | `assets/person-actions/product100_ask.png` | `left:50%; bottom:0; height:1040px; transform:translateX(-50%)` | 举手提问、食指向上；**产品100问专用**，不进默认三动作 |
 
 - 人物层 z-index 20；卡片 z-index 30（卡片压在前面，但不要挡脸、挡手）。
 - 人物投影：`drop-shadow(0 24px 34px rgba(30,58,66,.22))` + `drop-shadow(0 4px 8px rgba(30,58,66,.10))`。
@@ -41,13 +41,13 @@
 - 固定输出 **1 张** 1242×1660 PNG；仍是「先文字方案、确认后出图」。
 - **固定栏目头**：顶部水平居中、`top:42px`、高 78px（含 2px 白描边）、内边距 `0 34px 0 26px`、全圆角胶囊、`z-index:40`。
   - 文案固定为 `产品100问`：左侧 36px 线稿灯泡（`#FFF6DD`），`产品`/`问` Songti SC Black 41px，`100` Helvetica Neue Bold 58px、米白 `#FFF3D2`，数字两侧各 7px、基线略抬。
-  - 底色用配色包 `badge` 渐变（海盐蓝 `#458F93 → #2F6C72 → #1E4E55`），白描边、柔影、顶部内高光、底部内阴影；不得被标题/人物/卡片遮挡。每期位置和文案不变。
-- **固定人物**：`ask_up` 只用 `product100_ask.png`（源图见项目 `海盐蓝封面示意图/人物动作/04_举手提问_原图.png`；抠像已归档同目录 `04_举手提问_抠像.png`），右下 `height:920px`、底对齐。原图右上角灯泡贴纸不进入抠像。栏目模式禁止 `--action` 换成其他动作，禁止 `--cutout` / `--person-style` 覆盖。
+  - 底色用配色包 `badge` 渐变（海盐蓝 `#458F93 → #2F6C72 → #1E4E55`），白描边、柔影、顶部内高光、底部内阴影；不得被标题/人物遮挡。每期位置和文案不变。
+- **固定人物**：`ask_up` 只用 `product100_ask.png`（源图见项目 `海盐蓝封面示意图/人物动作/04_举手提问_原图.png`；抠像已归档同目录 `04_举手提问_抠像.png`），**水平居中、底对齐**：`left:50%; bottom:0; height:1040px; width:auto; transform:translateX(-50%)`。原图右上角灯泡贴纸不进入抠像。栏目模式禁止 `--action` 换成其他动作，禁止 `--cutout` / `--person-style` 覆盖。
 - **标题配套**：`.title top:146px`；第一行上限 280px、第二行 110px、两行间距 18px；其余字重、配色、高亮与下划线规则同默认方案。宽度仍由脚本压到 ≤1150px。
-- **卡片**：固定只用 **1 张合并玻璃卡**（2027-01-02 用户明确「不要两个卡片样式」），不得拆成两张或多张；`cards` 数组只能有 1 个条目，脚本会拒绝 2 张及以上。各类 block 可按当期内容组合进同一张卡，内容多就精简或让这张卡增高。参考位置：左侧 `x≈40px`、`y≈610px`、`w≈380px`、`size:m`、轻微倾斜约 -1.5°，与标题下划线留约 60–80px；避免遮住右下人物举起的手和脸。示例：`assets/cards-examples/product100_single_card.json`。卡片皮肤沿用既有玻璃卡，不改文案。
+- **不使用任何卡片**（2027-01-02 用户最终确认）：封面只有固定栏目头、当期大标题和居中人物；没有信息卡、小卡片、合并玻璃卡，也没有 `badge` / `lead` / `big` / `quote` / `pill` / `icons` 元素。渲染不传 `--cards-file`；脚本会拒绝给该栏目传卡片文件。当期文字只放在大标题两行里。
 - **配色**：`--style-pack` 可省略，栏目默认海盐蓝；若当期剪辑已确认其他配色包，显式传入并沿用。
 - 实现：`scripts/series_presets.py`（栏目头 HTML/CSS、`ask_up` 绑定、标题偏移）；模板占位 `$series_css` / `$series_html` / `$stage_class`。
-- 参考图：`assets/series/product100_style_reference.png`（示例标题与示例卡片，仅用于样式参考，不是任何一期确认稿）。
+- 参考图：`assets/series/product100_style_reference.png`（示例标题、居中人物、无卡片，仅用于样式参考，不是任何一期确认稿）。
 
 ## 4. 动态信息卡
 
@@ -134,7 +134,7 @@
 ## 6. 质量检查
 
 - 3 张均 1242×1660，分别为三种动作；
-- 产品100问：只有 1 张，人物为 `ask_up`；顶部居中「产品100问」栏目头完整清晰、每期同位置同皮肤；人物头/手/脸完整；信息卡只有 **1 张合并玻璃卡**（不是两张/多张），不挡手挡脸；
+- 产品100问：只有 1 张，人物为 `ask_up`；顶部居中「产品100问」栏目头完整清晰、每期同位置同皮肤；人物水平居中、底对齐，头/手/脸完整；**完全无信息卡片**；
 - 顶部大标题完整，不缩小到难读，不压人物/卡片；
 - 人物手势完整：双手摊开的两只手都在画内；托腮动作的胳膊、手、脸没有被截断；
 - 卡片按内容动态排布：宁可合并成一张，也不要为了凑两张硬拆；不要溢出或遮脸遮手；

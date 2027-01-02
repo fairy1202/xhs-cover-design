@@ -69,9 +69,9 @@ ACTION_PRESETS = {
         'person_style': 'right:0; bottom:0; height:850px; width:auto;',
     },
     'ask_up': {
-        'label': '举手提问（食指向上，人物右下；产品100问专用）',
+        'label': '举手提问（食指向上，人物居中；产品100问专用）',
         'cutout': ASSETS / 'product100_ask.png',
-        'person_style': 'right:0; bottom:0; height:920px; width:auto;',
+        'person_style': 'left:50%; bottom:0; height:1040px; width:auto; transform:translateX(-50%);',
     },
 }
 
@@ -271,10 +271,17 @@ def render(args):
     theme = get_theme(style_pack)
     colors = color_vars(style_pack, theme)
     title_html, headline_lines = build_title(args.headline, args.highlight)
-    cards = load_cards(args.cards_file)
-    if series and series.get('card_count') is not None and len(cards) != series['card_count']:
-        raise ValueError('栏目「%s」固定只用 1 张合并玻璃卡，不能拆成两张/多张；请把当期要点合并到一个 cards 条目里'
-                         % series['label'])
+    cards = load_cards(args.cards_file) if args.cards_file else []
+    if series:
+        required_cards = series.get('card_count', 0)
+        if args.cards_file and required_cards == 0:
+            raise ValueError('栏目「%s」不使用信息卡片，请不要传 --cards-file' % series['label'])
+        if len(cards) != required_cards:
+            raise ValueError('栏目「%s」固定不使用信息卡片（0 张），不需要 cards JSON'
+                             % series['label'] if required_cards == 0 else
+                             '栏目「%s」固定只使用 %d 张卡片' % (series['label'], required_cards))
+    elif not cards:
+        raise ValueError('非栏目封面需要 --cards-file（动态信息卡）')
     cards_html = '\n  '.join(build_card(c, i) for i, c in enumerate(cards))
     preset = ACTION_PRESETS[action_id]
     cutout = Path(args.cutout).resolve() if args.cutout else preset['cutout'].resolve()
@@ -335,7 +342,8 @@ def main():
                     help='人物动作；栏目封面可省略（产品100问固定为 ask_up）')
     ap.add_argument('--headline', required=True, help='大标题；用 | 分两行：第一行大号强调色，第二行深色可高亮')
     ap.add_argument('--highlight', default='', help='可选：第二行里要高亮并画手绘下划线的词（原样出现）')
-    ap.add_argument('--cards-file', required=True, help='信息卡 JSON 文件；数量/位置/内容完全由该 JSON 决定')
+    ap.add_argument('--cards-file', default=None,
+                    help='信息卡 JSON 文件；栏目「产品100问」不使用卡片，不要传')
     ap.add_argument('--out', required=True, help='输出 PNG 路径')
     ap.add_argument('--cutout', default=None, help='可选：覆盖内置动作的透明人物 PNG')
     ap.add_argument('--person-style', default=None, help='可选：覆盖人物 CSS 定位（如 left:50%;bottom:0;width:950px;transform:translateX(-50%);）')
