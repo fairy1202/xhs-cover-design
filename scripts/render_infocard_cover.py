@@ -272,6 +272,9 @@ def render(args):
     colors = color_vars(style_pack, theme)
     title_html, headline_lines = build_title(args.headline, args.highlight)
     cards = load_cards(args.cards_file)
+    if series and series.get('card_count') is not None and len(cards) != series['card_count']:
+        raise ValueError('栏目「%s」固定只用 1 张合并玻璃卡，不能拆成两张/多张；请把当期要点合并到一个 cards 条目里'
+                         % series['label'])
     cards_html = '\n  '.join(build_card(c, i) for i, c in enumerate(cards))
     preset = ACTION_PRESETS[action_id]
     cutout = Path(args.cutout).resolve() if args.cutout else preset['cutout'].resolve()

@@ -32,7 +32,7 @@
 - **固定栏目名**：每张封面顶部居中显示「产品100问」胶囊栏目头。深海盐蓝渐变 + 白描边 + 柔影，左侧线稿灯泡；`产品`/`问` 为 Songti SC Black，`100` 为 Helvetica Neue Bold 米白色，数字单独强调。位置 `top:42px`、水平居中、高 78px；配深青 `#458F93 → #2F6C72 → #1E4E55` 渐变。
 - **固定人物**：只用 `assets/person-actions/product100_ask.png`（食指向上、像在提问），人物右下、高 920px、底对齐，不改手势/表情、不美颜；原图右上角的小灯泡贴纸不进入人物抠像。
 - **固定输出**：只出 **1 张 1242×1660 PNG**，不再三动作各一张。仍然必须先给文字方案、等用户确认后才渲染。
-- **标题与卡片**：标题组下移到 `top:146px`（第一行上限 280px、第二行 110px）；信息卡仍按当期确认内容动态拆组，默认放左侧 `x≈48px`、`w≈350–360px`、`y≈610px` 起，不挡举起的手和脸。
+- **标题与卡片**：标题组下移到 `top:146px`（第一行上限 280px、第二行 110px）；信息卡**固定只用 1 张合并玻璃卡**（不要两张卡片样式），放在左侧 `x≈40px`、`y≈610px`、`w≈380px`、`size:m`，不挡举起的手和脸；各种要点组合进同一张卡，脚本会拒绝两张及以上的卡片 JSON。
 - **专用命令**：加 `--series 产品100问`，默认海盐蓝；`--action` 可省略（固定 `ask_up`），不能用其他动作，也不能用 `--cutout` / `--person-style` 覆盖人物。
 
 ```bash
@@ -105,6 +105,7 @@ python3 scripts/render_infocard_cover.py \
 - `scripts/series_presets.py`：产品100问固定栏目头（文案/样式/位置）、固定人物与排布
 - `references/text_plan_template_product100.md`：产品100问文字方案模板
 - `assets/cards-examples/`：双卡左右 / 左侧上下 / 单卡合并示例 JSON，及 `reference_big_glass_card_keywords.png` 玻璃大卡＋关键词列参考图
+- `assets/cards-examples/product100_single_card.json`：产品100问单张合并卡示例（示例文案）
 
 ## 依赖
 
