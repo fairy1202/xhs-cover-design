@@ -46,26 +46,27 @@ python3 scripts/render_infocard_cover.py \
 
 ## 新增栏目：产品书单（2027-01-02）
 
-![产品书单栏目样式参考（示例关键词，书封位留空）](assets/series/productbook_style_reference.png)
+![产品书单栏目样式参考（示例关键词，两张书封位留空）](assets/series/productbook_style_reference.png)
 
 属于「产品书单」栏目时，同样不走默认三动作，改为栏目固定配置：
 
 - **固定栏目名**：顶部居中胶囊「产品书单」，同一套深海盐蓝渐变 + 白描边 + 柔影；左侧线稿打开书本图标，`产品` 白色 Songti SC Black、`书单` 米白加粗强调；位置 `top:42px`、高 78px。
 - **本期关键词**：每期只展示 1 个关键词，用 `--headline` 传入并作为大标题；必须是确认后的本期关键词，不编造、不另加其他文字。
 - **固定人物**：只用 `assets/person-actions/productbook_stack.png`（抱着一摞书），人物右下、高 960px、底对齐；不美颜、不改动作、不裁掉手里的书。
-- **书封展示位**：固定左侧 `x≈56px / y≈480px / w≈400px / h≈540px` 的圆角玻璃框，未传书封时显示「书封面展示位」占位；传 `--book-cover` 时书封等比完整显示、不裁切。
-- **无信息卡片**：封面只有固定栏目头、关键词大标题、书封展示位和抱书人物；不传 `--cards-file`。
+- **书封展示区（红框区域）**：左侧整列固定放上下两张书封展示位，每格 `400×540`、上下间距 `16px`、自 `y≈480px` 起（总高约 1096px）。未传书封时每格显示「书封面展示位」占位；传 `--book-cover` 时按上/下顺序等比完整显示、不裁切，最多 2 张（重复传两次）。
+- **无信息卡片**：封面只有固定栏目头、关键词大标题、书封展示区和抱书人物；不传 `--cards-file`。
 - **固定输出**：1 张 1242×1660 PNG；仍是先文字方案、确认后渲染。
 
 ```bash
 python3 scripts/render_infocard_cover.py \
   --series 产品书单 \
   --headline "<本期关键词>" \
-  --book-cover "/path/本期书封.png" \
+  --book-cover "/path/本期上图书封.png" \
+  --book-cover "/path/本期下图书封.png" \
   --out "/path/产品书单_<期号>_<关键词>.png"
 ```
 
-`--book-cover` 可省略（保留展示位占位）；示例图里的关键词只是示例。详细规则见 [`SKILL.md`](SKILL.md)，模板见 [`references/text_plan_template_productbook.md`](references/text_plan_template_productbook.md)。
+`--book-cover` 可省略（保留两个展示位占位），最多传两次；示例图里的关键词只是示例。详细规则见 [`SKILL.md`](SKILL.md)，模板见 [`references/text_plan_template_productbook.md`](references/text_plan_template_productbook.md)。
 
 ## 额外参考卡片样式：玻璃大卡＋金句＋关键词列
 
@@ -109,7 +110,7 @@ python3 scripts/render_infocard_cover.py \
 - **卡片 block 类型**：`badge`、`lead`、`big`、`quote`、`pill`、`icons`（1–4 列）；可用图标见 [`references/infocard_spec.md`](references/infocard_spec.md)。
 - 可选 `--cutout` 覆盖人物抠像、`--person-style` 覆盖人物 CSS 定位。
 - 栏目封面：`--series 产品100问` 或 `--series 产品书单`；人物与栏目头已锁定，不要同时传 `--cutout` / `--person-style`。
-- 书封：仅「产品书单」支持 `--book-cover "/path/书封.png"`；不传则渲染「书封面展示位」占位。
+- 书封：仅「产品书单」支持 `--book-cover "/path/书封.png"`，可重复两次（上/下顺序）；不传则渲染上下两个「书封面展示位」占位。
 - 需要新动作素材时：用户提供清晰照片 → `scripts/subject_mask.swift` 抠像 → 放入 `assets/person-actions/` 并更新 `render_infocard_cover.py` 的 `ACTION_PRESETS`。
 
 ## 文件
@@ -125,7 +126,7 @@ python3 scripts/render_infocard_cover.py \
 - `scripts/pick_front_frames.py`、`find_quotes.py`、`subject_mask.swift`：选帧 / 金句 / 新照片抠像辅助
 - `assets/person-actions/`：默认三种人物动作透明抠像 + 产品100问专用 `product100_ask.png` + 产品书单专用 `productbook_stack.png`
 - `assets/series/product100_style_reference.png`：产品100问栏目样式参考（示例文案）
-- `assets/series/productbook_style_reference.png`：产品书单栏目样式参考（示例关键词，书封位留空）
+- `assets/series/productbook_style_reference.png`：产品书单栏目样式参考（示例关键词，上下两张书封位留空）
 - `scripts/series_presets.py`：产品100问、产品书单固定栏目头（文案/样式/位置）、固定人物与排布
 - `references/text_plan_template_product100.md`：产品100问文字方案模板
 - `references/text_plan_template_productbook.md`：产品书单文字方案模板

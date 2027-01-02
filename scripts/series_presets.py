@@ -80,8 +80,7 @@ BOOKLIST_MASTHEAD = (
     '</div>'
 )
 
-BOOKLIST_BOOK_SLOT = (
-    '<div class="book-slot" role="img" aria-label="书封面展示位">'
+BOOKLIST_BOOK_PLACEHOLDER = (
     '<div class="book-placeholder">'
     '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" '
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -90,19 +89,31 @@ BOOKLIST_BOOK_SLOT = (
     '</svg>'
     '<span>书封面展示位</span>'
     '</div>'
+)
+
+# 用户 2027-01-02 红框批注：左侧整列都用于展示书封面。
+# 红框高度约 1090px，正好容纳上下两张 400×540 的标准竖版书封（16px 间距）。
+BOOKLIST_BOOK_SLOTS = (
+    '<div class="book-stack" role="img" aria-label="书封面展示区（上下两张）">'
+    '<div class="book-slot">' + BOOKLIST_BOOK_PLACEHOLDER + '</div>'
+    '<div class="book-slot">' + BOOKLIST_BOOK_PLACEHOLDER + '</div>'
     '</div>'
 )
 
 BOOKLIST_CSS = SERIES_TAG_CSS + """
-  /* ---- 栏目「产品书单」：大关键词 + 左侧书封展示位 ---- */
+  /* ---- 栏目「产品书单」：大关键词 + 左侧整列书封展示区（上下两张） ---- */
   .series-booklist .title { top:146px; }
   .series-booklist .l1-fit { font-size:300px; }
   .series-booklist .l2 { margin-top:18px; }
   .series-booklist .l2-fit { font-size:110px; }
 
+  .book-stack {
+    position:absolute; left:56px; top:480px; width:400px;
+    z-index:15; display:flex; flex-direction:column; gap:16px;
+  }
   .book-slot {
-    position:absolute; left:56px; top:480px; width:400px; height:540px;
-    z-index:15; border-radius:30px; overflow:hidden;
+    position:relative; width:400px; height:540px; flex:none;
+    border-radius:30px; overflow:hidden;
     background:linear-gradient(160deg, rgba(255,255,255,.58) 0%, rgba(255,255,255,.30) 100%);
     border:2px solid rgba(255,255,255,.95);
     box-shadow:0 30px 48px rgba(var(--ink-rgb),.18), 0 10px 20px rgba(var(--ink-rgb),.08),
@@ -145,8 +156,10 @@ SERIES_PRESETS = {
         'css': BOOKLIST_CSS,
         'output_count': 1,
         'card_count': 0,
-        # 固定显示书封面展示位；有真实书封时用 --book-cover 传入图片并等比完整显示。
-        'book_slot_html': BOOKLIST_BOOK_SLOT,
-        'note': '人物右下（抱书推荐）；顶部固定栏目头，大标题是本期关键词，左侧固定书封展示位，不使用信息卡片。',
+        # 红框区域＝上下两张 400×540 书封位；有真实书封时 --book-cover 可重复传入并等比完整显示。
+        'book_slot_html': BOOKLIST_BOOK_SLOTS,
+        'book_placeholder_html': BOOKLIST_BOOK_PLACEHOLDER,
+        'book_slot_count': 2,
+        'note': '人物右下（抱书推荐）；顶部固定栏目头，大标题是本期关键词，左侧整列上下两张书封展示位，不使用信息卡片。',
     },
 }

@@ -298,15 +298,31 @@ def render(args):
 
     # 栏目附加展示位：目前只有「产品书单」的书封面位。
     extra_html = ''
-    book_cover_out = ''
+    book_cover_out = []
     if series and series.get('book_slot_html'):
+        covers = args.book_cover or []
+        slot_count = series.get('book_slot_count', 1)
+        if len(covers) > slot_count:
+            raise ValueError('栏目「%s」只有 %d 个书封展示位，传入的书封图片过多'
+                             % (series['label'], slot_count))
         if args.book_cover:
-            book_path = Path(args.book_cover).resolve()
-            if not book_path.exists():
-                raise FileNotFoundError('找不到书封面图片：' + str(book_path))
-            extra_html = ('<div class="book-slot" role="img" aria-label="书封面展示位">'
-                          '<img src="%s" alt="书封面"></div>' % book_path.as_uri())
-            book_cover_out = str(book_path)
+            slots = []
+            for i in range(slot_count):
+                label = '书封面展示位 %d' % (i + 1)
+                if i < len(covers):
+                    book_path = Path(covers[i]).resolve()
+                    if not book_path.exists():
+                        raise FileNotFoundError('找不到书封面图片：' + str(book_path))
+                    slot = ('<div class="book-slot" role="img" aria-label="%s">'
+                            '<img src="%s" alt="书封面 %d"></div>'
+                            % (label, book_path.as_uri(), i + 1))
+                    book_cover_out.append(str(book_path))
+                else:
+                    slot = ('<div class="book-slot" role="img" aria-label="%s">%s</div>'
+                            % (label, series.get('book_placeholder_html', '')))
+                slots.append(slot)
+            extra_html = ('<div class="book-stack" role="img" aria-label="书封面展示区（上下两张）">'
+                          + ''.join(slots) + '</div>')
         else:
             extra_html = series['book_slot_html']
     elif args.book_cover:
@@ -375,8 +391,8 @@ def main():
     ap.add_argument('--highlight', default='', help='可选：第二行里要高亮并画手绘下划线的词（原样出现）')
     ap.add_argument('--cards-file', default=None,
                     help='信息卡 JSON 文件；栏目「产品100问」「产品书单」不使用卡片，不要传')
-    ap.add_argument('--book-cover', default=None,
-                    help='可选：书封面图片路径（仅产品书单）；不传则渲染书封面展示位占位')
+    ap.add_argument('--book-cover', action='append', default=None,
+                    help='可选：书封面图片路径（仅产品书单，最多 2 张，可重复传两次）；不传则渲染上下两个书封面展示位占位')
     ap.add_argument('--out', required=True, help='输出 PNG 路径')
     ap.add_argument('--cutout', default=None, help='可选：覆盖内置动作的透明人物 PNG')
     ap.add_argument('--person-style', default=None, help='可选：覆盖人物 CSS 定位（如 left:50%;bottom:0;width:950px;transform:translateX(-50%);）')
