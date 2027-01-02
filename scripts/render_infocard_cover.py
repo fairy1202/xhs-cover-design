@@ -45,6 +45,7 @@ from string import Template
 
 from PIL import Image
 from cover_palettes import STYLE_PACKS, get_theme, hexstr, mix
+from series_presets import SERIES_PRESETS
 
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / 'assets' / 'person-actions'
@@ -66,6 +67,11 @@ ACTION_PRESETS = {
         'label': '托腮B（人物右下）',
         'cutout': ASSETS / 'chin_b.png',
         'person_style': 'right:0; bottom:0; height:850px; width:auto;',
+    },
+    'ask_up': {
+        'label': '举手提问（食指向上，人物右下；产品100问专用）',
+        'cutout': ASSETS / 'product100_ask.png',
+        'person_style': 'right:0; bottom:0; height:920px; width:auto;',
     },
 }
 
@@ -242,19 +248,43 @@ def load_cards(path):
 
 
 def render(args):
-    theme = get_theme(args.style_pack)
-    colors = color_vars(args.style_pack, theme)
+    series = SERIES_PRESETS.get(args.series) if args.series else None
+    action_id = args.action or (series['action'] if series else None)
+    if not action_id:
+        raise ValueError('需要 --action（默认三动作）或 --series（栏目专用动作）')
+    if series:
+        if action_id != series['action']:
+            raise ValueError('栏目「%s」固定使用人物动作 %s，不能改用 %s'
+                             % (series['label'], series['action'], action_id))
+        if args.cutout:
+            raise ValueError('栏目「%s」的人物抠像已固定，不能使用 --cutout 覆盖' % series['label'])
+        if args.person_style:
+            raise ValueError('栏目「%s」的人物站位已固定，不能使用 --person-style 覆盖' % series['label'])
+        style_pack = args.style_pack or series.get('style_pack')
+    else:
+        if action_id == 'ask_up':
+            raise ValueError('ask_up 是栏目「产品100问」的固定人物，请加 --series 产品100问')
+        if not args.style_pack:
+            raise ValueError('非栏目封面需要 --style-pack，沿用剪辑阶段确认的配色')
+        style_pack = args.style_pack
+
+    theme = get_theme(style_pack)
+    colors = color_vars(style_pack, theme)
     title_html, headline_lines = build_title(args.headline, args.highlight)
     cards = load_cards(args.cards_file)
     cards_html = '\n  '.join(build_card(c, i) for i, c in enumerate(cards))
-    preset = ACTION_PRESETS[args.action]
+    preset = ACTION_PRESETS[action_id]
     cutout = Path(args.cutout).resolve() if args.cutout else preset['cutout'].resolve()
     if not cutout.exists():
         raise FileNotFoundError('找不到人物抠像：' + str(cutout))
     person_style = args.person_style or preset['person_style']
     page = Template(TEMPLATE.read_text(encoding='utf-8')).substitute(
         title_html=title_html, cards_html=cards_html,
-        person_src=cutout.as_uri(), person_style=person_style, **colors)
+        person_src=cutout.as_uri(), person_style=person_style,
+        series_html=series['masthead_html'] if series else '',
+        series_css=series['css'] if series else '',
+        stage_class=series['stage_class'] if series else '',
+        **colors)
 
     out = args.out
     if not out.lower().endswith('.png'):
@@ -282,7 +312,9 @@ def render(args):
     with Image.open(out_png) as im:
         if im.size != (CANVAS_W, CANVAS_H):
             raise RuntimeError('输出尺寸应为 1242×1660，实际 %s' % (im.size,))
-    meta = {'style_pack': args.style_pack, 'action': args.action, 'action_label': preset['label'],
+    meta = {'style_pack': style_pack, 'action': action_id, 'action_label': preset['label'],
+            'series': series['label'] if series else '',
+            'column_tag': '产品100问' if series else '',
             'out_png': out_png, 'size': [CANVAS_W, CANVAS_H], 'headline_lines': headline_lines,
             'highlight': args.highlight or '', 'card_count': len(cards),
             'cutout': str(cutout)}
@@ -292,8 +324,12 @@ def render(args):
 
 def main():
     ap = argparse.ArgumentParser(description='渲染「大标题 + 人物动作 + 动态信息卡」小红书封面')
-    ap.add_argument('--style-pack', required=True, choices=STYLE_PACKS, help='配色包；默认沿用剪辑确认的那套')
-    ap.add_argument('--action', required=True, choices=list(ACTION_PRESETS), help='人物动作：hands_open / chin_a / chin_b')
+    ap.add_argument('--style-pack', default=None, choices=STYLE_PACKS,
+                    help='配色包；默认沿用剪辑确认的那套；栏目未指定时用栏目默认色')
+    ap.add_argument('--series', default=None, choices=list(SERIES_PRESETS),
+                    help='栏目：产品100问（固定栏目名+人物抠像+站位，只出 1 张）')
+    ap.add_argument('--action', default=None, choices=list(ACTION_PRESETS),
+                    help='人物动作；栏目封面可省略（产品100问固定为 ask_up）')
     ap.add_argument('--headline', required=True, help='大标题；用 | 分两行：第一行大号强调色，第二行深色可高亮')
     ap.add_argument('--highlight', default='', help='可选：第二行里要高亮并画手绘下划线的词（原样出现）')
     ap.add_argument('--cards-file', required=True, help='信息卡 JSON 文件；数量/位置/内容完全由该 JSON 决定')
@@ -301,7 +337,10 @@ def main():
     ap.add_argument('--cutout', default=None, help='可选：覆盖内置动作的透明人物 PNG')
     ap.add_argument('--person-style', default=None, help='可选：覆盖人物 CSS 定位（如 left:50%;bottom:0;width:950px;transform:translateX(-50%);）')
     args = ap.parse_args()
-    render(args)
+    try:
+        render(args)
+    except ValueError as exc:
+        ap.error(str(exc))
 
 
 if __name__ == '__main__':

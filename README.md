@@ -23,6 +23,28 @@
 - 配色沿用剪辑阶段确认的配色包，不按画面/穿搭重新选色；人物保持登记动作和比例，不美颜、不改手势。
 - 交付 3 张候选；用户选定后只保留最终 PNG，放在成片同级的会话目录。
 
+## 新增栏目：产品100问（2027-01-02）
+
+![产品100问栏目样式参考（示例文案）](assets/series/product100_style_reference.png)
+
+属于「产品100问」栏目时，不走默认三动作，改为栏目固定配置：
+
+- **固定栏目名**：每张封面顶部居中显示「产品100问」胶囊栏目头。深海盐蓝渐变 + 白描边 + 柔影，左侧线稿灯泡；`产品`/`问` 为 Songti SC Black，`100` 为 Helvetica Neue Bold 米白色，数字单独强调。位置 `top:42px`、水平居中、高 78px；配深青 `#458F93 → #2F6C72 → #1E4E55` 渐变。
+- **固定人物**：只用 `assets/person-actions/product100_ask.png`（食指向上、像在提问），人物右下、高 920px、底对齐，不改手势/表情、不美颜；原图右上角的小灯泡贴纸不进入人物抠像。
+- **固定输出**：只出 **1 张 1242×1660 PNG**，不再三动作各一张。仍然必须先给文字方案、等用户确认后才渲染。
+- **标题与卡片**：标题组下移到 `top:146px`（第一行上限 280px、第二行 110px）；信息卡仍按当期确认内容动态拆组，默认放左侧 `x≈48px`、`w≈350–360px`、`y≈610px` 起，不挡举起的手和脸。
+- **专用命令**：加 `--series 产品100问`，默认海盐蓝；`--action` 可省略（固定 `ask_up`），不能用其他动作，也不能用 `--cutout` / `--person-style` 覆盖人物。
+
+```bash
+python3 scripts/render_infocard_cover.py \
+  --series 产品100问 \
+  --headline "第一行|第二行" --highlight "第二行里的高亮词" \
+  --cards-file "/path/本期卡片.json" \
+  --out "/path/产品100问_<期号>_<标题>.png"
+```
+
+详细规则见 [`SKILL.md`](SKILL.md)，栏目文字方案模板见 [`references/text_plan_template_product100.md`](references/text_plan_template_product100.md)，参考图只演示样式、图中文案不是确认稿。
+
 ## 额外参考卡片样式：玻璃大卡＋金句＋关键词列
 
 ![玻璃大卡＋金句＋关键词列参考](assets/cards-examples/reference_big_glass_card_keywords.png)
@@ -64,6 +86,7 @@ python3 scripts/render_infocard_cover.py \
   - `single_merged_card.json`：所有信息合并为一张长卡。
 - **卡片 block 类型**：`badge`、`lead`、`big`、`quote`、`pill`、`icons`（1–4 列）；可用图标见 [`references/infocard_spec.md`](references/infocard_spec.md)。
 - 可选 `--cutout` 覆盖人物抠像、`--person-style` 覆盖人物 CSS 定位。
+- 栏目封面：`--series 产品100问`；人物与栏目头已锁定，不要同时传 `--cutout` / `--person-style`。
 - 需要新动作素材时：用户提供清晰照片 → `scripts/subject_mask.swift` 抠像 → 放入 `assets/person-actions/` 并更新 `render_infocard_cover.py` 的 `ACTION_PRESETS`。
 
 ## 文件
@@ -77,7 +100,10 @@ python3 scripts/render_infocard_cover.py \
 - `scripts/infocard_template.html`：当前默认版式模板
 - `scripts/render_cover.py`、`popout_template.html` 等：旧版回退
 - `scripts/pick_front_frames.py`、`find_quotes.py`、`subject_mask.swift`：选帧 / 金句 / 新照片抠像辅助
-- `assets/person-actions/`：三种人物动作透明抠像
+- `assets/person-actions/`：默认三种人物动作透明抠像 + 产品100问专用 `product100_ask.png`
+- `assets/series/product100_style_reference.png`：产品100问栏目样式参考（示例文案）
+- `scripts/series_presets.py`：产品100问固定栏目头（文案/样式/位置）、固定人物与排布
+- `references/text_plan_template_product100.md`：产品100问文字方案模板
 - `assets/cards-examples/`：双卡左右 / 左侧上下 / 单卡合并示例 JSON，及 `reference_big_glass_card_keywords.png` 玻璃大卡＋关键词列参考图
 
 ## 依赖
