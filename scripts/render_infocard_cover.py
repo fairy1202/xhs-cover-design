@@ -206,7 +206,7 @@ def build_title(headline, highlight):
     return '\n  '.join(parts), lines
 
 
-def build_card(card, idx):
+def build_card(card, idx, y_offset=0):
     if 'blocks' not in card or not isinstance(card['blocks'], list):
         raise ValueError('card #%d 缺少 blocks 数组' % (idx + 1))
     size = card.get('size', 'm')
@@ -245,7 +245,7 @@ def build_card(card, idx):
         else:
             raise ValueError('未知 block type：%r（支持 badge / lead / big / quote / pill / icons）' % t)
     style = ('left:%spx; top:%spx; width:%spx; transform:rotate(%sdeg); transform-origin:50%% 50%%;'
-             % (x, y, w, rot))
+             % (x, y + y_offset, w, rot))
     return '<div class="card size-%s" style="%s">%s</div>' % (size, style, '\n    '.join(html_blocks))
 
 
@@ -260,19 +260,28 @@ def load_cards(path):
 
 def render(args):
     series = SERIES_PRESETS.get(args.series) if args.series else None
-    action_id = args.action or (series['action'] if series else None)
-    if not action_id:
-        raise ValueError('需要 --action（默认三动作）或 --series（栏目专用动作）')
     if series:
-        if action_id != series['action']:
-            raise ValueError('栏目「%s」固定使用人物动作 %s，不能改用 %s'
-                             % (series['label'], series['action'], action_id))
-        if args.cutout:
-            raise ValueError('栏目「%s」的人物抠像已固定，不能使用 --cutout 覆盖' % series['label'])
-        if args.person_style:
-            raise ValueError('栏目「%s」的人物站位已固定，不能使用 --person-style 覆盖' % series['label'])
+        action_id = args.action or series.get('action')
+        if not action_id:
+            raise ValueError('栏目「%s」沿用默认三动作，请用 --action 指定 hands_open / chin_a / chin_b'
+                             % series['label'])
+        allowed_actions = series.get('actions') or [series.get('action')]
+        if action_id not in allowed_actions:
+            if len(allowed_actions) == 1:
+                raise ValueError('栏目「%s」固定使用人物动作 %s，不能改用 %s'
+                                 % (series['label'], allowed_actions[0], action_id))
+            raise ValueError('栏目「%s」沿用默认三动作，只能使用 %s，不能使用 %s'
+                             % (series['label'], ' / '.join(allowed_actions), action_id))
+        if series.get('lock_person', True):
+            if args.cutout:
+                raise ValueError('栏目「%s」的人物抠像已固定，不能使用 --cutout 覆盖' % series['label'])
+            if args.person_style:
+                raise ValueError('栏目「%s」的人物站位已固定，不能使用 --person-style 覆盖' % series['label'])
         style_pack = args.style_pack or series.get('style_pack')
     else:
+        action_id = args.action
+        if not action_id:
+            raise ValueError('需要 --action（默认三动作）或 --series（栏目专用动作）')
         if action_id in RESERVED_ACTIONS:
             raise ValueError('%s 是栏目「%s」的固定人物，请加 --series %s'
                              % (action_id, RESERVED_ACTIONS[action_id], RESERVED_ACTIONS[action_id]))
@@ -285,16 +294,19 @@ def render(args):
     title_html, headline_lines = build_title(args.headline, args.highlight)
     cards = load_cards(args.cards_file) if args.cards_file else []
     if series:
-        required_cards = series.get('card_count', 0)
-        if args.cards_file and required_cards == 0:
+        required_cards = series.get('card_count', None)
+        if required_cards == 0 and args.cards_file:
             raise ValueError('栏目「%s」不使用信息卡片，请不要传 --cards-file' % series['label'])
-        if len(cards) != required_cards:
-            raise ValueError('栏目「%s」固定不使用信息卡片（0 张），不需要 cards JSON'
-                             % series['label'] if required_cards == 0 else
-                             '栏目「%s」固定只使用 %d 张卡片' % (series['label'], required_cards))
+        if required_cards == 0 and cards:
+            raise ValueError('栏目「%s」固定不使用信息卡片（0 张），不需要 cards JSON' % series['label'])
+        if required_cards is not None and required_cards > 0 and len(cards) != required_cards:
+            raise ValueError('栏目「%s」固定只使用 %d 张卡片' % (series['label'], required_cards))
+        if required_cards is None and not cards:
+            raise ValueError('栏目「%s」沿用原来的信息卡样式，需要 --cards-file' % series['label'])
     elif not cards:
         raise ValueError('非栏目封面需要 --cards-file（动态信息卡）')
-    cards_html = '\n  '.join(build_card(c, i) for i, c in enumerate(cards))
+    card_y_offset = series.get('card_y_offset', 0) if series else 0
+    cards_html = '\n  '.join(build_card(c, i, card_y_offset) for i, c in enumerate(cards))
 
     # 栏目附加展示位：目前只有「产品书单」的书封面位。
     extra_html = ''

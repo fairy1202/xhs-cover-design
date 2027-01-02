@@ -68,6 +68,29 @@ python3 scripts/render_infocard_cover.py \
 
 `--book-cover` 可省略（保留两个展示位占位），最多传两次；示例图里的关键词只是示例。详细规则见 [`SKILL.md`](SKILL.md)，模板见 [`references/text_plan_template_productbook.md`](references/text_plan_template_productbook.md)。
 
+## 新增栏目：DSH产品研究 / AI知识（沿用原来的封面样式）
+
+![DSH产品研究栏目头参考（示例文案）](assets/series/dsh_research_style_reference.png)
+
+![AI知识栏目头参考（示例文案）](assets/series/ai_knowledge_style_reference.png)
+
+这两个栏目沿用**原来的封面样式**：默认三种人物动作 + 两行大标题 + 动态玻璃信息卡，每期各出 **3 张 1242×1660 PNG**，仍然先确认文字再渲染。
+
+- **固定栏目头**：顶部居中同一套深海盐蓝渐变胶囊；「DSH产品研究」带线稿放大镜图标，`DSH` 米白无衬线粗体，「产品研究」白色宋体 Black；「AI知识」带四角星图标，`AI` 米白无衬线粗体，「知识」白色宋体 Black。
+- **原样式保留**：大标题字号/字体、三动作、人物位置、动态信息卡皮肤都不变；栏目头让标题与星光装饰整体下移，卡片 JSON 仍按原坐标填写，脚本自动把卡片整体下移 82px 避开栏目头。
+- **人物**：沿用默认三动作已登记抠像（`hands_open` / `chin_a` / `chin_b`），不新增固定人物；不套用产品100问/产品书单的无卡片或书封位版式。
+- **命令**：`--series "DSH产品研究"` 或 `--series "AI知识"`，配合 `--action hands_open / chin_a / chin_b` 各渲染一次，`--cards-file` 必填。
+
+```bash
+python3 scripts/render_infocard_cover.py \
+  --series "DSH产品研究" --action hands_open \
+  --headline "第一行|第二行" --highlight "第二行高亮词" \
+  --cards-file "/path/本期卡片.json" \
+  --out "/path/DSH产品研究_<期号>_<标题>_双手摊开.png"
+```
+
+参考图只演示栏目头与原封面样式，图中示例文案不是任何一期的确认稿。
+
 ## 额外参考卡片样式：玻璃大卡＋金句＋关键词列
 
 ![玻璃大卡＋金句＋关键词列参考](assets/cards-examples/reference_big_glass_card_keywords.png)
@@ -109,7 +132,7 @@ python3 scripts/render_infocard_cover.py \
   - `single_merged_card.json`：所有信息合并为一张长卡。
 - **卡片 block 类型**：`badge`、`lead`、`big`、`quote`、`pill`、`icons`（1–4 列）；可用图标见 [`references/infocard_spec.md`](references/infocard_spec.md)。
 - 可选 `--cutout` 覆盖人物抠像、`--person-style` 覆盖人物 CSS 定位。
-- 栏目封面：`--series 产品100问` 或 `--series 产品书单`；人物与栏目头已锁定，不要同时传 `--cutout` / `--person-style`。
+- 栏目封面：`--series 产品100问`、`--series 产品书单`、`--series "DSH产品研究"`、`--series "AI知识"`。前两个栏目人物与栏目头已锁定，不要同时传 `--cutout` / `--person-style`；后两个沿用默认三动作/大标题/动态信息卡，需传 `--action` 与 `--cards-file`。
 - 书封：仅「产品书单」支持 `--book-cover "/path/书封.png"`，可重复两次（上/下顺序）；不传则渲染上下两个「书封面展示位」占位。
 - 需要新动作素材时：用户提供清晰照片 → `scripts/subject_mask.swift` 抠像 → 放入 `assets/person-actions/` 并更新 `render_infocard_cover.py` 的 `ACTION_PRESETS`。
 
@@ -127,7 +150,8 @@ python3 scripts/render_infocard_cover.py \
 - `assets/person-actions/`：默认三种人物动作透明抠像 + 产品100问专用 `product100_ask.png` + 产品书单专用 `productbook_stack.png`
 - `assets/series/product100_style_reference.png`：产品100问栏目样式参考（示例文案）
 - `assets/series/productbook_style_reference.png`：产品书单栏目样式参考（示例关键词，上下两张书封位留空）
-- `scripts/series_presets.py`：产品100问、产品书单固定栏目头（文案/样式/位置）、固定人物与排布
+- `assets/series/dsh_research_style_reference.png`、`assets/series/ai_knowledge_style_reference.png`：DSH产品研究 / AI知识栏目头参考（沿用原封面样式，示例文案）
+- `scripts/series_presets.py`：四个栏目的固定栏目头、固定人物/动作、配套排布
 - `references/text_plan_template_product100.md`：产品100问文字方案模板
 - `references/text_plan_template_productbook.md`：产品书单文字方案模板
 - `assets/cards-examples/`：双卡左右 / 左侧上下 / 单卡合并示例 JSON，及 `reference_big_glass_card_keywords.png` 玻璃大卡＋关键词列参考图

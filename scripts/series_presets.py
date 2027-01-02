@@ -24,11 +24,18 @@ SERIES_TAG_CSS = """
   }
   .series-tag .tag-bulb { width:36px; height:36px; margin-right:10px; color:#FFF6DD; flex:none; }
   .series-tag .tag-book { width:38px; height:38px; margin-right:11px; color:#FFF6DD; flex:none; }
+  .series-tag .tag-research { width:36px; height:36px; margin-right:11px; color:#FFF6DD; flex:none; }
+  .series-tag .tag-spark { width:36px; height:36px; margin-right:11px; color:#FFF6DD; flex:none; }
   .series-tag .tag-name {
     font-family:"Songti SC","STSong","Songti TC",serif;
     font-weight:900; font-size:41px; line-height:1; letter-spacing:.04em;
   }
   .series-tag .tag-strong { color:#FFF3D2; font-size:46px; letter-spacing:.03em; }
+  .series-tag .tag-latin {
+    font-family:"Helvetica Neue","Arial Black",Arial,sans-serif;
+    font-weight:800; font-size:52px; line-height:1; letter-spacing:-.02em;
+    color:#FFF3D2; margin:0 9px 4px 0;
+  }
   .series-tag .tag-num {
     font-family:"Helvetica Neue","Arial Black",Arial,sans-serif;
     font-weight:800; font-size:58px; line-height:1; letter-spacing:-.02em;
@@ -133,6 +140,35 @@ BOOKLIST_CSS = SERIES_TAG_CSS + """
   }
 """
 
+# 两个「沿用原封面样式」的栏目：原三动作 + 原大标题 + 原动态信息卡，仅新增固定栏目头。
+# 栏目头占 82px；标题与装饰、卡片整体下移 82px，其余字号/人物/卡片皮肤保持默认。
+TAGGED_ORIGINAL_CSS = SERIES_TAG_CSS + """
+  .series-tagged-original .title { top:146px; }
+  .series-tagged-original .spark { margin-top:82px; }
+"""
+
+DSH_RESEARCH_MASTHEAD = (
+    '<div class="series-tag" role="img" aria-label="固定栏目：DSH产品研究">'
+    '<svg class="tag-research" viewBox="0 0 48 48" fill="none" stroke="currentColor" '
+    'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<circle cx="20" cy="20" r="12"/>'
+    '<path d="M29 29 L41 41"/>'
+    '<path d="M14 17 H26 M14 22 H23"/>'
+    '</svg>'
+    '<span class="tag-latin">DSH</span><span class="tag-name">产品研究</span>'
+    '</div>'
+)
+
+AI_KNOWLEDGE_MASTHEAD = (
+    '<div class="series-tag" role="img" aria-label="固定栏目：AI知识">'
+    '<svg class="tag-spark" viewBox="0 0 48 48" fill="currentColor" stroke="none" aria-hidden="true">'
+    '<path d="M24 3 C26 15 31 20 43 24 C31 28 26 33 24 45 '
+    'C22 33 17 28 5 24 C17 20 22 15 24 3 Z"/>'
+    '</svg>'
+    '<span class="tag-latin">AI</span><span class="tag-name">知识</span>'
+    '</div>'
+)
+
 SERIES_PRESETS = {
     '产品100问': {
         'label': '产品100问',
@@ -161,5 +197,30 @@ SERIES_PRESETS = {
         'book_placeholder_html': BOOKLIST_BOOK_PLACEHOLDER,
         'book_slot_count': 2,
         'note': '人物右下（抱书推荐）；顶部固定栏目头，大标题是本期关键词，左侧整列上下两张书封展示位，不使用信息卡片。',
+    },
+    'DSH产品研究': {
+        'label': 'DSH产品研究',
+        'actions': ['hands_open', 'chin_a', 'chin_b'],
+        'style_pack': '海盐蓝',
+        'stage_class': 'series-tagged-original',
+        'masthead_html': DSH_RESEARCH_MASTHEAD,
+        'css': TAGGED_ORIGINAL_CSS,
+        'output_count': 3,
+        # 沿用默认大标题+动态信息卡；卡片 y 坐标整体 +82px 避开栏目头与下移后的标题。
+        'card_y_offset': 82,
+        'lock_person': False,
+        'note': '沿用原来的三动作+大标题+动态信息卡样式；顶部固定栏目头「DSH产品研究」，每期三张动作各一张。',
+    },
+    'AI知识': {
+        'label': 'AI知识',
+        'actions': ['hands_open', 'chin_a', 'chin_b'],
+        'style_pack': '海盐蓝',
+        'stage_class': 'series-tagged-original',
+        'masthead_html': AI_KNOWLEDGE_MASTHEAD,
+        'css': TAGGED_ORIGINAL_CSS,
+        'output_count': 3,
+        'card_y_offset': 82,
+        'lock_person': False,
+        'note': '沿用原来的三动作+大标题+动态信息卡样式；顶部固定栏目头「AI知识」，每期三张动作各一张。',
     },
 }
